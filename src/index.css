@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap');
+
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-900 text-slate-100 antialiased;
+  }
+}
+
+/* Print Specific Optimizations */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0; /* Important: 0 margin for exact A4 rendering */
+  }
+
+  body {
+    background-color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide the entire app UI wrapper when printing */
+  #editor-ui {
+    display: none !important;
+  }
+
+  /* Force the A4 paper to fill the printed page perfectly */
+  #cv-preview-paper {
+    box-shadow: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    overflow: visible !important;
+    border: none !important;
+  }
+}
+
+/* Editor Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* CV A4 Base Style (Screen Preview) */
+.cv-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  color: #1e293b;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+  position: relative;
+  /* Origin top left so scale transform shrinks it nicely in the preview panel */
+  transform-origin: top center; 
+}
