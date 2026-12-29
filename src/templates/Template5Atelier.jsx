@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 const SectionRule = ({ title }) => (
   <div className="flex items-center gap-4 mb-3.5">
@@ -18,6 +26,9 @@ export default function Template5Atelier() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -92,6 +103,13 @@ export default function Template5Atelier() {
                     value={exp.company}
                     onChange={(val) => updateArray('experience', i, 'company', val)}
                   />
+                  {exp.location && (
+                    <EditableText
+                      className="text-[11px] text-stone-500"
+                      value={`(${exp.location})`}
+                      onChange={(val) => updateArray('experience', i, 'location', val.replace(/^\(|\)$/g, ''))}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <EditableText
@@ -211,6 +229,18 @@ export default function Template5Atelier() {
             className="text-stone-500"
             onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill:', description: 'Description' })}
           />
+          {data.skills?.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-stone-200">
+              <EditableSkillPills
+                skills={data.skills}
+                onUpdate={updateSkill}
+                onRemove={removeSkill}
+                onAdd={() => addSkill('New Skill')}
+                pillClass="bg-stone-100 text-stone-800 border border-stone-200"
+                addClass="text-stone-500"
+              />
+            </div>
+          )}
         </section>
 
         <section className="col-span-4 border-l border-stone-200 pl-6">
@@ -241,6 +271,22 @@ export default function Template5Atelier() {
             className="text-stone-500"
             onClick={() => addItem('personalDetails', { id: Date.now().toString(), label: 'DETAIL', value: 'Value' })}
           />
+          {data.languages?.length > 0 && (
+            <div className="mt-4 pt-3 border-t border-stone-200">
+              <h4 className="font-playfair text-[10.5px] font-semibold tracking-[0.18em] text-[#881337] uppercase mb-2">
+                Languages
+              </h4>
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-semibold text-stone-900"
+                levelClass="text-stone-600"
+                addClass="text-stone-500"
+              />
+            </div>
+          )}
         </section>
       </div>
     </A4Page>

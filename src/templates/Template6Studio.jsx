@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template6Studio() {
   const {
@@ -8,6 +16,9 @@ export default function Template6Studio() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -73,11 +84,23 @@ export default function Template6Studio() {
                     <RemoveBtn onClick={() => removeItem('experience', i)} className="text-slate-400" />
                   </div>
                 </div>
-                <EditableText
-                  className="text-[12.5px] font-medium text-slate-500 mb-2.5"
-                  value={exp.company}
-                  onChange={(val) => updateArray('experience', i, 'company', val)}
-                />
+                <div className="flex items-baseline gap-2 mb-2.5 flex-wrap">
+                  <EditableText
+                    className="text-[12.5px] font-medium text-slate-500"
+                    value={exp.company}
+                    onChange={(val) => updateArray('experience', i, 'company', val)}
+                  />
+                  {exp.location && (
+                    <>
+                      <span className="text-slate-300">·</span>
+                      <EditableText
+                        className="text-[11px] text-slate-400"
+                        value={exp.location}
+                        onChange={(val) => updateArray('experience', i, 'location', val)}
+                      />
+                    </>
+                  )}
+                </div>
                 <ul className="space-y-1.5 text-[12px] text-slate-600 leading-[1.58]">
                   {exp.bullets.map((b, bIdx) => (
                     <li key={b.id} className="group/item flex items-start gap-2.5">
@@ -222,6 +245,41 @@ export default function Template6Studio() {
             onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill:', description: 'Description' })}
           />
         </section>
+
+        {/* Trade Skills */}
+        {data.skills?.length > 0 && (
+          <section>
+            <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
+              Trade Skills
+            </h2>
+            <EditableSkillPills
+              skills={data.skills}
+              onUpdate={updateSkill}
+              onRemove={removeSkill}
+              onAdd={() => addSkill('New Skill')}
+              pillClass="bg-white text-stone-800 border border-stone-300/80"
+              addClass="text-stone-600"
+            />
+          </section>
+        )}
+
+        {/* Languages */}
+        {data.languages?.length > 0 && (
+          <section>
+            <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
+              Languages (CEFR)
+            </h2>
+            <EditableLanguagesList
+              languages={data.languages}
+              onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+              onRemove={(idx) => removeItem('languages', idx)}
+              onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+              nameClass="font-semibold text-stone-900"
+              levelClass="text-stone-600"
+              addClass="text-stone-600"
+            />
+          </section>
+        )}
 
         {/* Personal Details */}
         <section>

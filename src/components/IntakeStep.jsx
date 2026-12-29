@@ -13,8 +13,10 @@ import {
   ShieldCheck,
   AlertCircle,
   LayoutTemplate,
+  Globe,
 } from 'lucide-react';
 import { useCV } from '../context/CVContext';
+import { JOB_CATEGORIES, TARGET_REGIONS } from '../data/jobCategories';
 import PhotoStudio from './PhotoStudio';
 import { extractCVFromInputs, fileToDataUrl } from '../services/aiExtractor';
 import { cropRegionFromImage, renderProcessedPhoto } from '../utils/photoProcessor';
@@ -30,7 +32,10 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
   const [passportPhotoBox, setPassportPhotoBox] = useState(null);
   const [supportingFiles, setSupportingFiles] = useState([]);
 
-  const [jobTitle, setJobTitle] = useState('');
+  const [categoryId, setCategoryId] = useState('warehouse');
+  const [customCategory, setCustomCategory] = useState('');
+  const [targetRegionId, setTargetRegionId] = useState('europe');
+
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
@@ -61,27 +66,29 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
   };
 
   const handleExtract = async () => {
-    if (!passportFile && supportingFiles.length === 0 && !notes.trim() && !jobTitle.trim()) {
-      setError('Please upload a passport copy, supporting document, or enter candidate details first.');
+    if (!passportFile && supportingFiles.length === 0 && !notes.trim() && !categoryId && !customCategory.trim()) {
+      setError('Please upload a passport copy or select a job category first.');
       return;
     }
 
     setLoading(true);
     setError('');
-    setStageText('Starting AI extraction...');
+    setStageText('Starting AI CV generation...');
 
     try {
       const result = await extractCVFromInputs({
         passportFile,
         supportingFiles,
-        quickInputs: { jobTitle, phone, email, notes },
+        categoryId,
+        customCategory,
+        targetRegionId,
+        quickInputs: { phone, email, notes },
         onStage: setStageText,
       });
 
       let extractedPhotoUrl = null;
       if (result.passportPhotoBox) {
         setPassportPhotoBox(result.passportPhotoBox);
-        // If user hasn't uploaded a custom photo yet and passport is an image, auto-extract & resize it as a helpful default
         if (passportPreviewUrl) {
           try {
             setStageText('Auto-resizing portrait from passport...');
@@ -96,12 +103,14 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
       applyExtractionResult(result, extractedPhotoUrl);
       onComplete();
     } catch (err) {
-      setError(err.message || 'Failed to extract CV data. Please check your API key and try again.');
+      setError(err.message || 'Failed to generate CV. Please check your API key and try again.');
     } finally {
       setLoading(false);
       setStageText('');
     }
   };
+
+  const selectedCategoryObj = JOB_CATEGORIES.find((c) => c.id === categoryId);
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -109,13 +118,13 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
       <div className="text-center max-w-2xl mx-auto mb-8">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-400/25 text-indigo-300 text-xs font-semibold mb-3">
           <Sparkles size={12} />
-          AI-Powered Passport &amp; Document Intake
+          AI Passport OCR + Bangladesh Experience Generator
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Upload Your Passport &amp; Photo to Build a Modern CV
+          Upload Passport, Photo &amp; Pick a Job Category
         </h1>
         <p className="text-sm text-slate-400 mt-2">
-          Gemini AI extracts your identity, merges optional certificates or notes, auto-resizes your photo to print-ready size, and prepares your resume.
+          Upload a passport (and optional SSC/HSC certificate), pick a work category, and AI generates realistic Bangladesh company experience, dates, trade skills, CEFR languages, and Travel &amp; Legal details.
         </p>
       </div>
 
@@ -135,7 +144,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
                     1. Passport Copy
                   </h2>
                   <p className="text-[11px] text-slate-400">
-                    Extracts Name, Parents&apos; Names, DOB, Place of Birth, Passport No. &amp; Address
+                    Extracts Name, DOB, District, Passport No., Personal No., Dates &amp; Address
                   </p>
                 </div>
               </div>
@@ -219,100 +228,146 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
           />
         </div>
 
-        {/* RIGHT COLUMN (6 cols): Quick Inputs + Supporting Docs */}
+        {/* RIGHT COLUMN (6 cols): Job Category Picker + Supporting Docs + Quick Contact */}
         <div className="lg:col-span-6 space-y-5">
-          {/* 3. Quick Candidate Details */}
+          {/* 3. Job Category & Destination Picker */}
           <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                <Briefcase size={14} />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-white leading-tight">
-                  2. Role, Contact &amp; Career Notes
-                </h2>
-                <p className="text-[11px] text-slate-400">
-                  AI merges these with your passport &amp; writes a tailored summary
-                </p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                  <Briefcase size={14} />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white leading-tight">
+                    2. Job Category &amp; Work Experience
+                  </h2>
+                  <p className="text-[11px] text-slate-400">
+                    Pick a trade — AI builds realistic Bangladesh company history &amp; skills
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-3">
+            {/* Category Chips */}
+            <div className="flex flex-wrap gap-1.5">
+              {JOB_CATEGORIES.map((cat) => {
+                const active = categoryId === cat.id && !customCategory.trim();
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setCategoryId(cat.id);
+                      setCustomCategory('');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-indigo-500/25 border-indigo-400 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                        : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custom Category + Target Region */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                  Target Job Title
+                  Or Custom Category
+                </label>
+                <input
+                  type="text"
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="e.g. Forklift Operator, Baker..."
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
+                  <Globe size={11} className="text-indigo-400" />
+                  Target Destination
+                </label>
+                <select
+                  value={targetRegionId}
+                  onChange={(e) => setTargetRegionId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white"
+                >
+                  {TARGET_REGIONS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {selectedCategoryObj && !customCategory.trim() && (
+              <div className="text-[11px] text-indigo-200/80 bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-3 py-2">
+                <span className="font-semibold text-indigo-300">Auto-generates:</span>{' '}
+                {selectedCategoryObj.headline} + 2 progressive Bangladesh roles with age-accurate dates &amp; trade skills.
+              </div>
+            )}
+
+            {/* Quick Phone / Email / Notes */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                  Phone / WhatsApp (Optional)
                 </label>
                 <div className="relative">
-                  <Briefcase
-                    size={14}
+                  <Phone
+                    size={13}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                   />
                   <input
                     type="text"
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="e.g. Interior Designer, Electrical Technician, Accountant..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+880 1XXX-XXXXXX"
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
                   />
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <Phone
-                      size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-                    <input
-                      type="text"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+880 1XXX-XXXXXX"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail
-                      size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@example.com"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
-                    />
-                  </div>
-                </div>
-              </div>
-
               <div>
                 <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                  Experience, Education &amp; Extra Instructions (Optional)
+                  Email (Optional)
                 </label>
-                <textarea
-                  rows={4}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Paste work history, education, or rough notes (e.g. 'Worked at EDGE Furniture 2017–2026 as Interior Designer; Diploma in Interior Design 2020')..."
-                  className="w-full p-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500 leading-relaxed"
-                />
+                <div className="relative">
+                  <Mail
+                    size={13}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
+                  />
+                </div>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Extra Notes (Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Optional: specific company name, years, or extra details to include..."
+                className="w-full p-2.5 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder:text-slate-500 leading-relaxed"
+              />
             </div>
           </div>
 
           {/* 4. Optional Supporting Documents */}
-          <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-3.5">
+          <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
@@ -320,11 +375,11 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-white leading-tight">
-                    3. Supporting Documents{' '}
+                    3. SSC / HSC / Trade Certificates{' '}
                     <span className="text-[11px] font-normal text-slate-400">(Optional)</span>
                   </h2>
                   <p className="text-[11px] text-slate-400">
-                    Diplomas, certificates, experience letters, or an old CV
+                    Extracts exact School, Board, Year, GPA &amp; Group automatically
                   </p>
                 </div>
               </div>
@@ -364,9 +419,9 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
                   e.preventDefault();
                   handleSupportingSelect(e.dataTransfer.files);
                 }}
-                className="border border-dashed border-slate-700 hover:border-purple-400/60 hover:bg-purple-500/5 rounded-xl py-4 px-4 text-center text-xs text-slate-400 cursor-pointer transition-colors"
+                className="border border-dashed border-slate-700 hover:border-purple-400/60 hover:bg-purple-500/5 rounded-xl py-3.5 px-4 text-center text-xs text-slate-400 cursor-pointer transition-colors"
               >
-                Drop certificates, experience letters, or old CV here
+                Drop SSC/HSC certificate, vocational diploma, or experience letter here
               </div>
             )}
 
@@ -395,7 +450,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
         <div className="flex items-center gap-2 text-[11px] text-slate-400">
           <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
           <span>
-            Essential passport fields are enabled by default; optional fields can be toggled in Step 2.
+            Generates realistic Bangladesh company history, start/finish dates, skills &amp; CEFR languages.
           </span>
         </div>
 
@@ -409,7 +464,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             <LayoutTemplate size={14} />
-            Load Sample &amp; Preview
+            Sample &amp; Preview
           </button>
 
           <button
@@ -429,12 +484,12 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
             {loading ? (
               <>
                 <Loader2 size={15} className="animate-spin" />
-                {stageText || 'Extracting...'}
+                {stageText || 'Generating CV...'}
               </>
             ) : (
               <>
                 <Sparkles size={15} />
-                Extract &amp; Build CV with AI
+                Generate CV with AI
                 <ArrowRight size={15} />
               </>
             )}

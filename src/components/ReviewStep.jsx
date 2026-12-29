@@ -14,6 +14,8 @@ import {
   Shield,
   Award,
   Phone,
+  Tags,
+  Languages,
 } from 'lucide-react';
 import { useCV } from '../context/CVContext';
 import PhotoStudio from './PhotoStudio';
@@ -27,6 +29,9 @@ export default function ReviewStep({ onBack, onNext }) {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -64,7 +69,7 @@ export default function ReviewStep({ onBack, onNext }) {
             Review &amp; Fine-Tune Your CV Data
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Toggle passport fields on or off, edit any extracted text, then choose your favorite template.
+            Toggle Travel &amp; Legal passport fields, edit generated Bangladesh experience, skills, or languages, then pick a template.
           </p>
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
@@ -95,7 +100,6 @@ export default function ReviewStep({ onBack, onNext }) {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-5 items-start">
-            {/* Photo Card */}
             <div className="flex flex-col items-center gap-2 shrink-0">
               <div className="w-24 h-28 rounded-xl overflow-hidden border border-white/15 bg-slate-950">
                 <img
@@ -113,7 +117,6 @@ export default function ReviewStep({ onBack, onNext }) {
               </button>
             </div>
 
-            {/* Name, Title, Summary */}
             <div className="flex-1 w-full space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -129,7 +132,7 @@ export default function ReviewStep({ onBack, onNext }) {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                    Job Title
+                    Headline / Role Title
                   </label>
                   <input
                     type="text"
@@ -165,24 +168,22 @@ export default function ReviewStep({ onBack, onNext }) {
                   onChange={(e) => updatePersonal('summary', e.target.value)}
                   className="w-full p-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-slate-200 leading-relaxed"
                 />
-                {polishError && (
-                  <p className="text-[11px] text-red-400 mt-1">{polishError}</p>
-                )}
+                {polishError && <p className="text-[11px] text-red-400 mt-1">{polishError}</p>}
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. PASSPORT & PERSONAL DETAILS (WITH TOGGLES) */}
+        {/* 2. TRAVEL, LEGAL & PERSONAL DETAILS (WITH TOGGLES) */}
         <section className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2 text-sm font-bold text-white">
                 <Shield size={15} className="text-emerald-400" />
-                Passport &amp; Personal Details
+                Travel, Legal &amp; Personal Details
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Toggle which extracted passport fields appear on your printed CV.
+                Toggle which passport &amp; personal fields appear on your printed CV.
               </p>
             </div>
             <button
@@ -204,7 +205,6 @@ export default function ReviewStep({ onBack, onNext }) {
                     : 'bg-slate-950/35 border-white/5 opacity-65'
                 }`}
               >
-                {/* Toggle Switch */}
                 <button
                   type="button"
                   role="switch"
@@ -307,25 +307,113 @@ export default function ReviewStep({ onBack, onNext }) {
           </div>
         </section>
 
-        {/* 4. CORE COMPETENCIES */}
+        {/* 4. TRADE SKILLS (TAG PILLS) & LANGUAGES (CEFR) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          {/* Trade Skills */}
+          <section className="md:col-span-7 rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Tags size={15} className="text-teal-400" />
+                Trade Skills (Tags)
+              </div>
+              <button
+                type="button"
+                onClick={() => addSkill('New Skill')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer"
+              >
+                <Plus size={12} /> Add Tag
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(data.skills || []).map((skill, idx) => (
+                <div
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 bg-slate-950/80 border border-white/10 rounded-lg px-2.5 py-1.5"
+                >
+                  <input
+                    type="text"
+                    value={skill}
+                    onChange={(e) => updateSkill(idx, e.target.value)}
+                    className="bg-transparent text-xs text-slate-100 focus:outline-none w-32"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeSkill(idx)}
+                    className="text-slate-500 hover:text-red-400 cursor-pointer"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Languages (CEFR) */}
+          <section className="md:col-span-5 rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Languages size={15} className="text-pink-400" />
+                Languages (CEFR)
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer"
+              >
+                <Plus size={12} /> Add
+              </button>
+            </div>
+            <div className="space-y-2">
+              {(data.languages || []).map((lang, idx) => (
+                <div key={lang.id} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={lang.name}
+                    onChange={(e) => updateArray('languages', idx, 'name', e.target.value)}
+                    placeholder="Language"
+                    className="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-white/10 text-xs font-semibold text-white focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={lang.level}
+                    onChange={(e) => updateArray('languages', idx, 'level', e.target.value)}
+                    placeholder="Native (C2)"
+                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-white/10 text-xs text-slate-300 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeItem('languages', idx)}
+                    className="text-slate-500 hover:text-red-400 p-1 cursor-pointer"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* 5. KEY OPERATIONAL COMPETENCIES */}
         <section className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Award size={15} className="text-amber-400" />
-              Core Competencies
+              Key Operational Competencies
             </div>
             <button
               type="button"
               onClick={() =>
                 addItem('competencies', {
                   id: `comp-${Date.now()}`,
-                  name: 'New Skill:',
-                  description: 'Brief capability description',
+                  name: 'New Competency:',
+                  description: 'Brief operational capability description',
                 })
               }
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer"
             >
-              <Plus size={12} /> Add Skill
+              <Plus size={12} /> Add Competency
             </button>
           </div>
 
@@ -340,7 +428,7 @@ export default function ReviewStep({ onBack, onNext }) {
                     type="text"
                     value={comp.name}
                     onChange={(e) => updateArray('competencies', i, 'name', e.target.value)}
-                    placeholder="Skill title..."
+                    placeholder="Competency title..."
                     className="flex-1 bg-transparent text-xs font-bold text-white focus:outline-none"
                   />
                   <button
@@ -363,7 +451,7 @@ export default function ReviewStep({ onBack, onNext }) {
           </div>
         </section>
 
-        {/* 5. WORK EXPERIENCE */}
+        {/* 6. WORK EXPERIENCE */}
         <section className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
@@ -377,6 +465,7 @@ export default function ReviewStep({ onBack, onNext }) {
                   id: `exp-${Date.now()}`,
                   title: 'Job Title',
                   company: 'Company Name',
+                  location: 'Dhaka, Bangladesh',
                   date: '2024 – Present',
                   bullets: [{ id: `b-${Date.now()}`, text: 'Key responsibility or achievement.' }],
                 })
@@ -393,7 +482,7 @@ export default function ReviewStep({ onBack, onNext }) {
                 key={exp.id}
                 className="p-4 rounded-xl bg-slate-950/80 border border-white/10 space-y-3"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   <input
                     type="text"
                     value={exp.title}
@@ -408,12 +497,19 @@ export default function ReviewStep({ onBack, onNext }) {
                     placeholder="Company"
                     className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-200 focus:outline-none"
                   />
+                  <input
+                    type="text"
+                    value={exp.location || ''}
+                    onChange={(e) => updateArray('experience', i, 'location', e.target.value)}
+                    placeholder="Location (e.g. Dhaka, Bangladesh)"
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-300 focus:outline-none"
+                  />
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={exp.date}
                       onChange={(e) => updateArray('experience', i, 'date', e.target.value)}
-                      placeholder="Date Range"
+                      placeholder="Start – Finish Date"
                       className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-300 focus:outline-none"
                     />
                     <button
@@ -458,7 +554,7 @@ export default function ReviewStep({ onBack, onNext }) {
           </div>
         </section>
 
-        {/* 6. EDUCATION */}
+        {/* 7. EDUCATION */}
         <section className="rounded-2xl bg-slate-900/70 border border-white/10 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
@@ -508,7 +604,7 @@ export default function ReviewStep({ onBack, onNext }) {
                       type="text"
                       value={edu.session}
                       onChange={(e) => updateArray('education', i, 'session', e.target.value)}
-                      placeholder="Session / Year"
+                      placeholder="Year & GPA"
                       className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-slate-300 focus:outline-none"
                     />
                     <button
@@ -571,7 +667,7 @@ export default function ReviewStep({ onBack, onNext }) {
                   onClick={() => addEducationDetail(i)}
                   className="text-[11px] font-semibold text-purple-300 hover:text-purple-200 cursor-pointer"
                 >
-                  + Add Academic Detail (Grade, Roll No, etc.)
+                  + Add Academic Detail (Board, Group, Roll No, etc.)
                 </button>
               </div>
             ))}

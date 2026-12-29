@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template9Carbon() {
   const {
@@ -8,6 +16,9 @@ export default function Template9Carbon() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -97,6 +108,13 @@ export default function Template9Carbon() {
                           value={exp.company}
                           onChange={(val) => updateArray('experience', i, 'company', val)}
                         />
+                        {exp.location && (
+                          <EditableText
+                            className="text-[11px] text-zinc-400"
+                            value={exp.location}
+                            onChange={(val) => updateArray('experience', i, 'location', val)}
+                          />
+                        )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <EditableText
@@ -221,6 +239,41 @@ export default function Template9Carbon() {
                 onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill:', description: 'Details' })}
               />
             </section>
+
+            {data.skills?.length > 0 && (
+              <section>
+                <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3">
+                  Trade Skills
+                </h3>
+                <EditableSkillPills
+                  skills={data.skills}
+                  onUpdate={updateSkill}
+                  onRemove={removeSkill}
+                  onAdd={() => addSkill('New Skill')}
+                  pillClass="bg-[#F0F9FF] text-sky-900 border border-sky-200"
+                  addClass="text-zinc-500"
+                />
+              </section>
+            )}
+
+            {data.languages?.length > 0 && (
+              <section>
+                <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3">
+                  Languages
+                </h3>
+                <div className="pl-3">
+                  <EditableLanguagesList
+                    languages={data.languages}
+                    onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                    onRemove={(idx) => removeItem('languages', idx)}
+                    onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                    nameClass="font-semibold text-zinc-900"
+                    levelClass="text-zinc-500"
+                    addClass="text-zinc-500"
+                  />
+                </div>
+              </section>
+            )}
 
             <section>
               <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3.5">

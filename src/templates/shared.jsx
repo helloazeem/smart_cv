@@ -189,3 +189,73 @@ export const EditableEduDetails = ({
     </div>
   );
 };
+
+export const EditableSkillPills = ({
+  skills = [],
+  onUpdate,
+  onRemove,
+  onAdd,
+  pillClass = 'bg-slate-100 text-slate-700 border border-slate-200',
+  addClass = 'text-slate-500',
+}) => {
+  if (!skills || skills.length === 0) return null;
+  return (
+    <div>
+      <div className="flex flex-wrap gap-1.5">
+        {skills.map((skill, idx) => (
+          <span
+            key={idx}
+            className={`group/item inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-medium leading-tight ${pillClass}`}
+          >
+            <EditableText
+              tagName="span"
+              value={skill}
+              onChange={(val) => onUpdate(idx, val)}
+            />
+            <RemoveBtn onClick={() => onRemove(idx)} className="text-current opacity-60" />
+          </span>
+        ))}
+      </div>
+      {onAdd && <AddBtn text="Add Skill" className={addClass} onClick={onAdd} />}
+    </div>
+  );
+};
+
+export const EditableLanguagesList = ({
+  languages = [],
+  onUpdate,
+  onRemove,
+  onAdd,
+  nameClass = 'font-semibold text-slate-800',
+  levelClass = 'text-slate-500',
+  addClass = 'text-slate-500',
+}) => {
+  if (!languages || languages.length === 0) return null;
+  return (
+    <div>
+      <div className="space-y-1.5 text-[11px]">
+        {languages.map((lang, idx) => (
+          <div key={lang.id} className="group/item flex items-center justify-between gap-2">
+            <EditableText
+              tagName="span"
+              className={nameClass}
+              value={lang.name}
+              onChange={(val) => onUpdate(idx, 'name', val)}
+            />
+            <div className="flex items-center gap-1 shrink-0">
+              <EditableText
+                tagName="span"
+                className={levelClass}
+                value={lang.level}
+                onChange={(val) => onUpdate(idx, 'level', val)}
+              />
+              <RemoveBtn onClick={() => onRemove(idx)} className="text-current opacity-50" />
+            </div>
+          </div>
+        ))}
+      </div>
+      {onAdd && <AddBtn text="Add Language" className={addClass} onClick={onAdd} />}
+    </div>
+  );
+};
+

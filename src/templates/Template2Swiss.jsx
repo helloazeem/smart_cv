@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template2Swiss() {
   const {
@@ -8,6 +16,9 @@ export default function Template2Swiss() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -106,11 +117,23 @@ export default function Template2Swiss() {
                   <RemoveBtn onClick={() => removeItem('experience', i)} className="text-zinc-400" />
                 </div>
               </div>
-              <EditableText
-                className="text-[12px] font-semibold text-[#DC2626] mt-0.5 mb-2.5"
-                value={exp.company}
-                onChange={(val) => updateArray('experience', i, 'company', val)}
-              />
+              <div className="flex items-baseline gap-2 mt-0.5 mb-2.5 flex-wrap">
+                <EditableText
+                  className="text-[12px] font-semibold text-[#DC2626]"
+                  value={exp.company}
+                  onChange={(val) => updateArray('experience', i, 'company', val)}
+                />
+                {exp.location && (
+                  <>
+                    <span className="text-zinc-300">·</span>
+                    <EditableText
+                      className="text-[11px] text-zinc-500"
+                      value={exp.location}
+                      onChange={(val) => updateArray('experience', i, 'location', val)}
+                    />
+                  </>
+                )}
+              </div>
               <ul className="space-y-1.5 text-[12px] text-zinc-700 leading-[1.55]">
                 {exp.bullets.map((b, bIdx) => (
                   <li key={b.id} className="group/item flex items-start gap-2.5">
@@ -177,6 +200,18 @@ export default function Template2Swiss() {
             className="text-zinc-500"
             onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill Area', description: 'Short description' })}
           />
+          {data.skills?.length > 0 && (
+            <div className="mt-4 pt-3 border-t border-zinc-200">
+              <EditableSkillPills
+                skills={data.skills}
+                onUpdate={updateSkill}
+                onRemove={removeSkill}
+                onAdd={() => addSkill('New Skill')}
+                pillClass="bg-zinc-100 text-zinc-800 border border-zinc-200 font-mono-code text-[10px]"
+                addClass="text-zinc-500"
+              />
+            </div>
+          )}
         </div>
       </section>
 
@@ -229,6 +264,21 @@ export default function Template2Swiss() {
               addItem('education', { id: Date.now().toString(), degree: 'Degree', school: 'School', session: 'Session', details: [] })
             }
           />
+
+          {/* Languages (CEFR) */}
+          {data.languages?.length > 0 && (
+            <div className="pt-3 border-t border-zinc-200">
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-grotesk font-bold text-zinc-900"
+                levelClass="font-mono-code text-[10.5px] text-zinc-600"
+                addClass="text-zinc-500"
+              />
+            </div>
+          )}
 
           {/* Personal Details strip */}
           <div className="pt-4 border-t border-zinc-200 grid grid-cols-3 gap-4">

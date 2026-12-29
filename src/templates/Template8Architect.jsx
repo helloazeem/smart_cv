@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template8Architect() {
   const {
@@ -8,6 +16,9 @@ export default function Template8Architect() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -105,11 +116,23 @@ export default function Template8Architect() {
                     <RemoveBtn onClick={() => removeItem('experience', i)} className="text-zinc-400" />
                   </div>
                 </div>
-                <EditableText
-                  className="text-[12px] font-semibold text-zinc-500 mb-2.5"
-                  value={exp.company}
-                  onChange={(val) => updateArray('experience', i, 'company', val)}
-                />
+                <div className="flex items-baseline gap-2 mb-2.5 flex-wrap">
+                  <EditableText
+                    className="text-[12px] font-semibold text-zinc-500"
+                    value={exp.company}
+                    onChange={(val) => updateArray('experience', i, 'company', val)}
+                  />
+                  {exp.location && (
+                    <>
+                      <span className="text-zinc-300">·</span>
+                      <EditableText
+                        className="text-[11px] text-zinc-400"
+                        value={exp.location}
+                        onChange={(val) => updateArray('experience', i, 'location', val)}
+                      />
+                    </>
+                  )}
+                </div>
                 <ul className="space-y-1.5 text-[12px] text-zinc-700 leading-[1.58]">
                   {exp.bullets.map((b, bIdx) => (
                     <li key={b.id} className="group/item flex items-start gap-2.5">
@@ -174,6 +197,18 @@ export default function Template8Architect() {
               className="text-zinc-500"
               onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill:', description: 'Details' })}
             />
+            {data.skills?.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-zinc-100">
+                <EditableSkillPills
+                  skills={data.skills}
+                  onUpdate={updateSkill}
+                  onRemove={removeSkill}
+                  onAdd={() => addSkill('New Skill')}
+                  pillClass="bg-amber-50/70 text-amber-950 border border-amber-200/70"
+                  addClass="text-zinc-500"
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -227,6 +262,28 @@ export default function Template8Architect() {
             />
           </div>
         </section>
+
+        {/* BAND 4.5: LANGUAGES */}
+        {data.languages?.length > 0 && (
+          <section className="grid grid-cols-12 gap-6 pb-5 border-b border-zinc-100">
+            <div className="col-span-3 pt-0.5">
+              <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
+                Languages
+              </h3>
+            </div>
+            <div className="col-span-9">
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-semibold text-zinc-900"
+                levelClass="text-zinc-500"
+                addClass="text-zinc-500"
+              />
+            </div>
+          </section>
+        )}
 
         {/* BAND 5: PERSONAL DETAILS */}
         <section className="grid grid-cols-12 gap-6">

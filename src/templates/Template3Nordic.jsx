@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template3Nordic() {
   const {
@@ -8,6 +16,9 @@ export default function Template3Nordic() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -90,6 +101,13 @@ export default function Template3Nordic() {
                         value={exp.company}
                         onChange={(val) => updateArray('experience', i, 'company', val)}
                       />
+                      {exp.location && (
+                        <EditableText
+                          className="text-[11px] text-slate-500"
+                          value={exp.location}
+                          onChange={(val) => updateArray('experience', i, 'location', val)}
+                        />
+                      )}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <EditableText
@@ -216,6 +234,41 @@ export default function Template3Nordic() {
               onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'New Skill:', description: 'Description' })}
             />
           </section>
+
+          {/* Trade Skills Card */}
+          {data.skills?.length > 0 && (
+            <section className="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+              <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3 pb-2 border-b border-slate-200">
+                Trade Skills
+              </h3>
+              <EditableSkillPills
+                skills={data.skills}
+                onUpdate={updateSkill}
+                onRemove={removeSkill}
+                onAdd={() => addSkill('New Skill')}
+                pillClass="bg-white text-[#0F353B] border border-teal-200/80"
+                addClass="text-slate-500"
+              />
+            </section>
+          )}
+
+          {/* Languages Card */}
+          {data.languages?.length > 0 && (
+            <section className="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+              <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3 pb-2 border-b border-slate-200">
+                Languages (CEFR)
+              </h3>
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-semibold text-[#0F353B]"
+                levelClass="text-slate-600"
+                addClass="text-slate-500"
+              />
+            </section>
+          )}
 
           {/* Personal Details Card */}
           <section className="bg-[#F0FDFA]/70 border border-teal-100 rounded-xl p-5">

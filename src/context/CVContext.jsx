@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Camera } from 'lucide-react';
 import { initialCVData } from '../data/initialData';
 
-const STORAGE_KEY = 'smart_cv_draft_v1';
+const STORAGE_KEY = 'smart_cv_draft_v2';
 
 const buildInitialPassportFields = (personalDetails = []) =>
   personalDetails.map((pd) => ({
@@ -14,13 +14,29 @@ const buildInitialPassportFields = (personalDetails = []) =>
     enabled: true,
   }));
 
+const normalizeData = (raw) => ({
+  ...initialCVData,
+  ...raw,
+  personal: { ...initialCVData.personal, ...(raw?.personal || {}) },
+  skills: Array.isArray(raw?.skills) ? raw.skills : initialCVData.skills,
+  languages: Array.isArray(raw?.languages) ? raw.languages : initialCVData.languages,
+  contact: Array.isArray(raw?.contact) ? raw.contact : initialCVData.contact,
+  competencies: Array.isArray(raw?.competencies) ? raw.competencies : initialCVData.competencies,
+  personalDetails: Array.isArray(raw?.personalDetails) ? raw.personalDetails : initialCVData.personalDetails,
+  experience: Array.isArray(raw?.experience) ? raw.experience : initialCVData.experience,
+  education: Array.isArray(raw?.education) ? raw.education : initialCVData.education,
+});
+
 const loadSavedDraft = () => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('smart_cv_draft_v1');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && parsed.data && parsed.data.personal) {
-      return parsed;
+      return {
+        ...parsed,
+        data: normalizeData(parsed.data),
+      };
     }
   } catch {
     // Ignore storage read errors
@@ -44,7 +60,6 @@ export const CVProvider = ({ children }) => {
   );
   const [lastSavedAt, setLastSavedAt] = useState(saved?.savedAt || null);
 
-  // Auto-save to localStorage
   useEffect(() => {
     try {
       const payload = {
@@ -80,6 +95,25 @@ export const CVProvider = ({ children }) => {
     setData((prev) => ({
       ...prev,
       [arrayName]: prev[arrayName].filter((_, i) => i !== index),
+    }));
+  };
+
+  // Skills (string[]) helpers
+  const addSkill = (skill = 'New Skill') => {
+    setData((prev) => ({ ...prev, skills: [...(prev.skills || []), skill] }));
+  };
+
+  const updateSkill = (index, val) => {
+    setData((prev) => ({
+      ...prev,
+      skills: (prev.skills || []).map((s, i) => (i === index ? val : s)),
+    }));
+  };
+
+  const removeSkill = (index) => {
+    setData((prev) => ({
+      ...prev,
+      skills: (prev.skills || []).filter((_, i) => i !== index),
     }));
   };
 
@@ -169,9 +203,6 @@ export const CVProvider = ({ children }) => {
     }));
   };
 
-  /**
-   * Toggles a passport/personal field on or off on the CV without losing its extracted value.
-   */
   const togglePassportField = (fieldId) => {
     setPassportFields((prev) => {
       const updated = prev.map((pf) =>
@@ -228,9 +259,6 @@ export const CVProvider = ({ children }) => {
     });
   };
 
-  /**
-   * Hydrates CV state atomically from an AI extraction result.
-   */
   const applyExtractionResult = (result, overridePhotoUrl = null) => {
     const nextPassportFields = result.passportFields || [];
     const enabledPersonalDetails = nextPassportFields
@@ -246,7 +274,9 @@ export const CVProvider = ({ children }) => {
         photoUrl: overridePhotoUrl || prev.personal.photoUrl,
       },
       contact: result.contact?.length ? result.contact : prev.contact,
+      skills: result.skills?.length ? result.skills : prev.skills,
       competencies: result.competencies?.length ? result.competencies : prev.competencies,
+      languages: result.languages?.length ? result.languages : prev.languages,
       personalDetails: enabledPersonalDetails,
       experience: result.experience || [],
       education: result.education || [],
@@ -257,6 +287,7 @@ export const CVProvider = ({ children }) => {
     setData(initialCVData);
     setPassportFields(buildInitialPassportFields(initialCVData.personalDetails));
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('smart_cv_draft_v1');
   };
 
   return (
@@ -272,6 +303,9 @@ export const CVProvider = ({ children }) => {
         updateArray,
         addItem,
         removeItem,
+        addSkill,
+        updateSkill,
+        removeSkill,
         updateBullet,
         addBullet,
         removeBullet,

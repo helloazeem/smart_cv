@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template1Obsidian() {
   const {
@@ -8,6 +16,9 @@ export default function Template1Obsidian() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -89,6 +100,41 @@ export default function Template1Obsidian() {
               onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'New Skill:', description: 'Key capability' })}
             />
           </section>
+
+          {/* Trade Skills */}
+          {data.skills?.length > 0 && (
+            <section>
+              <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3 border-b border-white/10">
+                Key Skills
+              </h2>
+              <EditableSkillPills
+                skills={data.skills}
+                onUpdate={updateSkill}
+                onRemove={removeSkill}
+                onAdd={() => addSkill('New Skill')}
+                pillClass="bg-white/10 text-slate-200 border border-white/10"
+                addClass="text-slate-300"
+              />
+            </section>
+          )}
+
+          {/* Languages */}
+          {data.languages?.length > 0 && (
+            <section>
+              <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3 border-b border-white/10">
+                Languages (CEFR)
+              </h2>
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-semibold text-white"
+                levelClass="text-slate-300"
+                addClass="text-slate-300"
+              />
+            </section>
+          )}
 
           {/* Personal Details */}
           <section>
@@ -180,6 +226,13 @@ export default function Template1Obsidian() {
                       value={exp.company}
                       onChange={(val) => updateArray('experience', i, 'company', val)}
                     />
+                    {exp.location && (
+                      <EditableText
+                        className="text-[11px] text-slate-500"
+                        value={exp.location}
+                        onChange={(val) => updateArray('experience', i, 'location', val)}
+                      />
+                    )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <EditableText

@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template7Bento() {
   const {
@@ -8,6 +16,9 @@ export default function Template7Bento() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -104,6 +115,13 @@ export default function Template7Bento() {
                         value={exp.company}
                         onChange={(val) => updateArray('experience', i, 'company', val)}
                       />
+                      {exp.location && (
+                        <EditableText
+                          className="text-[11px] text-slate-400"
+                          value={exp.location}
+                          onChange={(val) => updateArray('experience', i, 'location', val)}
+                        />
+                      )}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <EditableText
@@ -231,7 +249,37 @@ export default function Template7Bento() {
               className="text-slate-500"
               onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Skill:', description: 'Details' })}
             />
+            {data.skills?.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-slate-100">
+                <EditableSkillPills
+                  skills={data.skills}
+                  onUpdate={updateSkill}
+                  onRemove={removeSkill}
+                  onAdd={() => addSkill('New Skill')}
+                  pillClass="bg-blue-50 text-blue-800 border border-blue-100"
+                  addClass="text-slate-500"
+                />
+              </div>
+            )}
           </section>
+
+          {data.languages?.length > 0 && (
+            <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+              <h3 className="text-[11px] font-bold tracking-[0.18em] text-slate-900 uppercase flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+                Languages (CEFR)
+              </h3>
+              <EditableLanguagesList
+                languages={data.languages}
+                onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                onRemove={(idx) => removeItem('languages', idx)}
+                onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                nameClass="font-semibold text-slate-900"
+                levelClass="text-slate-500"
+                addClass="text-slate-500"
+              />
+            </section>
+          )}
 
           <section className="bg-[#0F172A] text-white rounded-2xl p-5 shadow-xs">
             <h3 className="text-[10.5px] font-bold tracking-[0.18em] text-blue-300 uppercase mb-3">

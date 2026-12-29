@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 const SectionHeading = ({ children }) => (
   <h3 className="text-[11px] font-extrabold tracking-[0.2em] text-[#1E3A8A] uppercase border-b-[1.5px] border-[#1E3A8A] pb-1 mb-3">
@@ -14,6 +22,9 @@ export default function Template10Horizon() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -100,6 +111,18 @@ export default function Template10Horizon() {
           className="text-slate-500"
           onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'Competency:', description: 'Details' })}
         />
+        {data.skills?.length > 0 && (
+          <div className="mt-2.5">
+            <EditableSkillPills
+              skills={data.skills}
+              onUpdate={updateSkill}
+              onRemove={removeSkill}
+              onAdd={() => addSkill('New Skill')}
+              pillClass="bg-slate-100 text-slate-800 border border-slate-200"
+              addClass="text-slate-500"
+            />
+          </div>
+        )}
       </section>
 
       {/* PROFESSIONAL EXPERIENCE */}
@@ -122,6 +145,13 @@ export default function Template10Horizon() {
                     value={exp.company}
                     onChange={(val) => updateArray('experience', i, 'company', val)}
                   />
+                  {exp.location && (
+                    <EditableText
+                      className="text-[11px] text-slate-500"
+                      value={`— ${exp.location}`}
+                      onChange={(val) => updateArray('experience', i, 'location', val.replace(/^—\s*/, ''))}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <EditableText
@@ -210,6 +240,22 @@ export default function Template10Horizon() {
           }
         />
       </section>
+
+      {/* LANGUAGES (CEFR) */}
+      {data.languages?.length > 0 && (
+        <section>
+          <SectionHeading>Languages (CEFR)</SectionHeading>
+          <EditableLanguagesList
+            languages={data.languages}
+            onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+            onRemove={(idx) => removeItem('languages', idx)}
+            onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+            nameClass="font-bold text-slate-900"
+            levelClass="text-slate-600"
+            addClass="text-slate-500"
+          />
+        </section>
+      )}
 
       {/* PERSONAL DETAILS FOOTER BAR */}
       <section className="pt-1">

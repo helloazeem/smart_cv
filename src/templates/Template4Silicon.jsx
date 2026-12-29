@@ -1,5 +1,13 @@
 import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
-import { A4Page, ContactIcon, AddBtn, RemoveBtn, EditableEduDetails } from './shared';
+import {
+  A4Page,
+  ContactIcon,
+  AddBtn,
+  RemoveBtn,
+  EditableEduDetails,
+  EditableSkillPills,
+  EditableLanguagesList,
+} from './shared';
 
 export default function Template4Silicon() {
   const {
@@ -8,6 +16,9 @@ export default function Template4Silicon() {
     updateArray,
     addItem,
     removeItem,
+    addSkill,
+    updateSkill,
+    removeSkill,
     updateBullet,
     addBullet,
     removeBullet,
@@ -104,6 +115,13 @@ export default function Template4Silicon() {
                           value={exp.company}
                           onChange={(val) => updateArray('experience', i, 'company', val)}
                         />
+                        {exp.location && (
+                          <EditableText
+                            className="text-[11px] text-slate-400"
+                            value={exp.location}
+                            onChange={(val) => updateArray('experience', i, 'location', val)}
+                          />
+                        )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <EditableText
@@ -234,6 +252,39 @@ export default function Template4Silicon() {
                 onClick={() => addItem('competencies', { id: Date.now().toString(), name: 'New Skill:', description: 'Details' })}
               />
             </section>
+
+            {data.skills?.length > 0 && (
+              <section>
+                <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
+                  // Skills
+                </div>
+                <EditableSkillPills
+                  skills={data.skills}
+                  onUpdate={updateSkill}
+                  onRemove={removeSkill}
+                  onAdd={() => addSkill('New Skill')}
+                  pillClass="bg-[#EEF2FF] text-[#3730A3] border border-indigo-200/70"
+                  addClass="text-slate-500"
+                />
+              </section>
+            )}
+
+            {data.languages?.length > 0 && (
+              <section>
+                <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
+                  // Languages
+                </div>
+                <EditableLanguagesList
+                  languages={data.languages}
+                  onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
+                  onRemove={(idx) => removeItem('languages', idx)}
+                  onAdd={() => addItem('languages', { id: `lang-${Date.now()}`, name: 'Language', level: 'Basic (A2)' })}
+                  nameClass="font-semibold text-slate-800"
+                  levelClass="font-mono-code text-[10px] text-slate-500"
+                  addClass="text-slate-500"
+                />
+              </section>
+            )}
 
             <section>
               <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
