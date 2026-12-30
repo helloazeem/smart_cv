@@ -1,6 +1,12 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { Camera } from 'lucide-react';
 import { initialCVData } from '../data/initialData';
+import {
+  listSavedCVs,
+  saveCV,
+  deleteSavedCV,
+  deleteMultipleCVs,
+} from '../services/cvDatabase';
 
 const STORAGE_KEY = 'smart_cv_draft_v2';
 
@@ -22,10 +28,23 @@ const normalizeData = (raw) => ({
   languages: Array.isArray(raw?.languages) ? raw.languages : initialCVData.languages,
   contact: Array.isArray(raw?.contact) ? raw.contact : initialCVData.contact,
   competencies: Array.isArray(raw?.competencies) ? raw.competencies : initialCVData.competencies,
-  personalDetails: Array.isArray(raw?.personalDetails) ? raw.personalDetails : initialCVData.personalDetails,
+  personalDetails: Array.isArray(raw?.personalDetails)
+    ? raw.personalDetails
+    : initialCVData.personalDetails,
   experience: Array.isArray(raw?.experience) ? raw.experience : initialCVData.experience,
   education: Array.isArray(raw?.education) ? raw.education : initialCVData.education,
 });
+
+const extractPassportNo = (passportFields = [], personalDetails = []) => {
+  const fromPool = passportFields.find((pf) =>
+    (pf.label || '').toLowerCase().includes('passport no')
+  );
+  if (fromPool?.value) return fromPool.value;
+  const fromDetails = personalDetails.find((pd) =>
+    (pd.label || '').toLowerCase().includes('passport no')
+  );
+  return fromDetails?.value || '';
+};
 
 const loadSavedDraft = () => {
   try {
@@ -44,9 +63,37 @@ const loadSavedDraft = () => {
   return null;
 };
 
+const noop = () => {};
+
 const CVContext = createContext();
 
 export const useCV = () => useContext(CVContext);
+
+/**
+ * Isolated read-only provider for live scaled Template Side Previews & Offscreen PDF Exporting.
+ */
+export const StaticCVProvider = ({ data, fitMode = 'auto-1page', onPageStats = noop, children }) => {
+  const normalized = normalizeData(data || initialCVData);
+  const value = {
+    data: normalized,
+    isStatic: true,
+    fitMode,
+    setPageStats: onPageStats,
+    updatePersonal: noop,
+    updateArray: noop,
+    addItem: noop,
+    removeItem: noop,
+    addSkill: noop,
+    updateSkill: noop,
+    removeSkill: noop,
+    updateBullet: noop,
+    addBullet: noop,
+    removeBullet: noop,
+    updateEducationDetail: noop,
+    addEducationDetail: noop,
+  };
+  return <CVContext.Provider value={value}>{children}</CVContext.Provider>;
+};
 
 export const CVProvider = ({ children }) => {
   const saved = loadSavedDraft();
@@ -66,6 +113,24 @@ export const CVProvider = ({ children }) => {
   });
   const [lastSavedAt, setLastSavedAt] = useState(saved?.savedAt || null);
 
+  // Saved CVs Library (IndexedDB)
+  const [savedCVs, setSavedCVs] = useState([]);
+  const [activeSavedCvId, setActiveSavedCvId] = useState(saved?.activeSavedCvId || null);
+
+  const refreshSavedCVs = useCallback(async () => {
+    try {
+      const list = await listSavedCVs();
+      setSavedCVs(list);
+    } catch {
+      // Ignore IDB errors
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshSavedCVs();
+  }, [refreshSavedCVs]);
+
+  // Auto-save active draft to localStorage
   useEffect(() => {
     try {
       const payload = {
@@ -73,6 +138,7 @@ export const CVProvider = ({ children }) => {
         passportFields,
         activeTemplateIndex,
         fitMode,
+        activeSavedCvId,
         savedAt: Date.now(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -80,7 +146,121 @@ export const CVProvider = ({ children }) => {
     } catch {
       // Ignore quota errors gracefully
     }
-  }, [data, passportFields, activeTemplateIndex, fitMode]);
+  }, [data, passportFields, activeTemplateIndex, fitMode, activeSavedCvId]);
+
+  // If editing an existing Saved CV from the library, auto-sync edits back to IndexedDB (debounced)
+  useEffect(() => {
+    if (!activeSavedCvId) return;
+    const timer = setTimeout(async () => {
+      try {
+        const existing = savedCVs.find((c) => c.id === activeSavedCvId);
+        await saveCV({
+          id: activeSavedCvId,
+          createdAt: existing?.createdAt || Date.now(),
+          candidateName: data.personal?.name || 'Untitled Candidate',
+          jobTitle: data.personal?.title || '',
+          categoryLabel: existing?.categoryLabel || (data.personal?.title || '').split('·')[0].trim(),
+          passportNo: extractPassportNo(passportFields, data.personalDetails),
+          templateIndex: activeTemplateIndex,
+          fitMode,
+          data,
+          passportFields,
+        });
+        refreshSavedCVs();
+      } catch {
+        // Ignore IDB write error
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, passportFields, activeTemplateIndex, fitMode, activeSavedCvId]);
+
+  const saveCurrentToLibrary = async (categoryLabel = '') => {
+    const existing = activeSavedCvId ? savedCVs.find((c) => c.id === activeSavedCvId) : null;
+    const record = await saveCV({
+      id: activeSavedCvId || undefined,
+      createdAt: existing?.createdAt || Date.now(),
+      candidateName: data.personal?.name || 'Untitled Candidate',
+      jobTitle: data.personal?.title || '',
+      categoryLabel: categoryLabel || existing?.categoryLabel || (data.personal?.title || '').split('·')[0].trim(),
+      passportNo: extractPassportNo(passportFields, data.personalDetails),
+      templateIndex: activeTemplateIndex,
+      fitMode,
+      data,
+      passportFields,
+    });
+    setActiveSavedCvId(record.id);
+    await refreshSavedCVs();
+    return record;
+  };
+
+  const saveBulkCVRecord = async ({
+    cvData,
+    cvPassportFields,
+    templateIndex = 0,
+    cvFitMode = 'auto-1page',
+    categoryLabel = '',
+  }) => {
+    const record = await saveCV({
+      candidateName: cvData.personal?.name || 'Untitled Candidate',
+      jobTitle: cvData.personal?.title || '',
+      categoryLabel: categoryLabel || (cvData.personal?.title || '').split('·')[0].trim(),
+      passportNo: extractPassportNo(cvPassportFields, cvData.personalDetails),
+      templateIndex,
+      fitMode: cvFitMode,
+      data: normalizeData(cvData),
+      passportFields: cvPassportFields || [],
+    });
+    await refreshSavedCVs();
+    return record;
+  };
+
+  const loadSavedCVForEditing = (record) => {
+    if (!record) return;
+    setActiveSavedCvId(record.id);
+    setData(normalizeData(record.data));
+    setPassportFields(
+      record.passportFields?.length
+        ? record.passportFields
+        : buildInitialPassportFields(record.data?.personalDetails || [])
+    );
+    if (typeof record.templateIndex === 'number') {
+      setActiveTemplateIndex(record.templateIndex);
+    }
+    if (record.fitMode) {
+      setFitMode(record.fitMode);
+    }
+  };
+
+  const updateSavedCVTemplate = async (id, newTemplateIndex) => {
+    const target = savedCVs.find((c) => c.id === id);
+    if (!target) return;
+    await saveCV({ ...target, templateIndex: newTemplateIndex });
+    if (activeSavedCvId === id) {
+      setActiveTemplateIndex(newTemplateIndex);
+    }
+    await refreshSavedCVs();
+  };
+
+  const deleteSavedCVById = async (id) => {
+    await deleteSavedCV(id);
+    if (activeSavedCvId === id) {
+      setActiveSavedCvId(null);
+    }
+    await refreshSavedCVs();
+  };
+
+  const deleteSavedCVsByIds = async (ids) => {
+    await deleteMultipleCVs(ids);
+    if (ids.includes(activeSavedCvId)) {
+      setActiveSavedCvId(null);
+    }
+    await refreshSavedCVs();
+  };
+
+  const startNewCV = () => {
+    setActiveSavedCvId(null);
+  };
 
   const updatePersonal = (field, val) =>
     setData((prev) => ({ ...prev, personal: { ...prev.personal, [field]: val } }));
@@ -105,7 +285,6 @@ export const CVProvider = ({ children }) => {
     }));
   };
 
-  // Skills (string[]) helpers
   const addSkill = (skill = 'New Skill') => {
     setData((prev) => ({ ...prev, skills: [...(prev.skills || []), skill] }));
   };
@@ -266,31 +445,52 @@ export const CVProvider = ({ children }) => {
     });
   };
 
-  const applyExtractionResult = (result, overridePhotoUrl = null) => {
+  const applyExtractionResult = async (result, overridePhotoUrl = null, categoryLabel = '') => {
     const nextPassportFields = result.passportFields || [];
     const enabledPersonalDetails = nextPassportFields
       .filter((pf) => pf.enabled)
       .map(({ id, label, value }) => ({ id, label, value }));
 
-    setPassportFields(nextPassportFields);
-    setData((prev) => ({
+    const nextData = {
       personal: {
-        name: result.personal?.name || prev.personal.name,
-        title: result.personal?.title || prev.personal.title,
-        summary: result.personal?.summary || prev.personal.summary,
-        photoUrl: overridePhotoUrl || prev.personal.photoUrl,
+        name: result.personal?.name || data.personal.name,
+        title: result.personal?.title || data.personal.title,
+        summary: result.personal?.summary || data.personal.summary,
+        photoUrl: overridePhotoUrl || data.personal.photoUrl,
       },
-      contact: result.contact?.length ? result.contact : prev.contact,
-      skills: result.skills?.length ? result.skills : prev.skills,
-      competencies: result.competencies?.length ? result.competencies : prev.competencies,
-      languages: result.languages?.length ? result.languages : prev.languages,
+      contact: result.contact?.length ? result.contact : data.contact,
+      skills: result.skills?.length ? result.skills : data.skills,
+      competencies: result.competencies?.length ? result.competencies : data.competencies,
+      languages: result.languages?.length ? result.languages : data.languages,
       personalDetails: enabledPersonalDetails,
       experience: result.experience || [],
       education: result.education || [],
-    }));
+    };
+
+    setPassportFields(nextPassportFields);
+    setData(nextData);
+
+    // Automatically save every newly generated CV into the IndexedDB library
+    try {
+      const record = await saveCV({
+        candidateName: nextData.personal.name || 'Untitled Candidate',
+        jobTitle: nextData.personal.title || '',
+        categoryLabel: categoryLabel || (nextData.personal.title || '').split('·')[0].trim(),
+        passportNo: extractPassportNo(nextPassportFields, enabledPersonalDetails),
+        templateIndex: activeTemplateIndex,
+        fitMode,
+        data: nextData,
+        passportFields: nextPassportFields,
+      });
+      setActiveSavedCvId(record.id);
+      await refreshSavedCVs();
+    } catch {
+      // Non-fatal
+    }
   };
 
   const resetToSample = () => {
+    setActiveSavedCvId(null);
     setData(initialCVData);
     setPassportFields(buildInitialPassportFields(initialCVData.personalDetails));
     localStorage.removeItem(STORAGE_KEY);
@@ -301,6 +501,7 @@ export const CVProvider = ({ children }) => {
     <CVContext.Provider
       value={{
         data,
+        isStatic: false,
         setData,
         passportFields,
         activeTemplateIndex,
@@ -310,6 +511,16 @@ export const CVProvider = ({ children }) => {
         pageStats,
         setPageStats,
         lastSavedAt,
+        savedCVs,
+        activeSavedCvId,
+        refreshSavedCVs,
+        saveCurrentToLibrary,
+        saveBulkCVRecord,
+        loadSavedCVForEditing,
+        updateSavedCVTemplate,
+        deleteSavedCVById,
+        deleteSavedCVsByIds,
+        startNewCV,
         updatePersonal,
         updateArray,
         addItem,
@@ -336,7 +547,13 @@ export const CVProvider = ({ children }) => {
 };
 
 export const EditableText = ({ value, onChange, className = '', tagName = 'div' }) => {
+  const { isStatic } = useCV();
   const Tag = tagName;
+
+  if (isStatic) {
+    return <Tag className={className}>{value}</Tag>;
+  }
+
   return (
     <Tag
       className={`outline-none hover:bg-current/[0.05] focus:bg-current/[0.08] focus:ring-1 focus:ring-current/30 rounded-[3px] px-0.5 -mx-0.5 transition-colors print:bg-transparent print:ring-0 ${className}`}
@@ -355,8 +572,20 @@ export const EditableText = ({ value, onChange, className = '', tagName = 'div' 
 };
 
 export const PhotoUpload = ({ className = '' }) => {
-  const { data, updatePersonal } = useCV();
+  const { data, isStatic, updatePersonal } = useCV();
   const fileInputRef = useRef(null);
+
+  if (isStatic) {
+    return (
+      <div className={`relative overflow-hidden shrink-0 ${className}`}>
+        <img
+          src={data.personal.photoUrl}
+          alt="Profile"
+          className="w-full h-full object-cover object-top"
+        />
+      </div>
+    );
+  }
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
@@ -378,7 +607,10 @@ export const PhotoUpload = ({ className = '' }) => {
         alt="Profile"
         className="w-full h-full object-cover object-top"
       />
-      <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity print:hidden">
+      <div
+        data-export-ignore="true"
+        className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
+      >
         <Camera size={16} className="text-white" />
         <span className="text-white text-[10px] font-semibold tracking-wide">Change</span>
       </div>

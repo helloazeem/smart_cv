@@ -1,13 +1,37 @@
-import { useState } from 'react';
-import { SlidersHorizontal, ChevronLeft, ChevronRight, LayoutGrid, X } from 'lucide-react';
+import { useState, useRef } from 'react';
+import {
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  X,
+  Download,
+  Printer,
+  BookmarkCheck,
+} from 'lucide-react';
 import { CVProvider, useCV } from './context/CVContext';
 import { TEMPLATE_META } from './templates/Templates';
 import StepperHeader from './components/StepperHeader';
 import IntakeStep from './components/IntakeStep';
 import ReviewStep from './components/ReviewStep';
+import BulkGenerateView from './components/BulkGenerateView';
+import SavedCVsView from './components/SavedCVsView';
+import OffscreenCVExporter from './components/OffscreenCVExporter';
 
 function CVApp() {
-  const { activeTemplateIndex, setActiveTemplateIndex, fitMode, setFitMode, pageStats } = useCV();
+  const {
+    data,
+    activeTemplateIndex,
+    setActiveTemplateIndex,
+    fitMode,
+    setFitMode,
+    pageStats,
+    loadSavedCVForEditing,
+    saveCurrentToLibrary,
+  } = useCV();
+
+  const exporterRef = useRef(null);
+  const [appMode, setAppMode] = useState('single'); // 'single' | 'bulk' | 'saved'
   const [activeStep, setActiveStep] = useState(1);
   const [galleryOpen, setGalleryOpen] = useState(false);
 
@@ -34,6 +58,40 @@ function CVApp() {
     window.print();
   };
 
+  const handleDirectDownloadCurrent = async () => {
+    setGalleryOpen(false);
+    await saveCurrentToLibrary();
+    exporterRef.current?.exportSingleCV({
+      data,
+      templateIndex: safeIndex,
+      fitMode,
+    });
+  };
+
+  const handleEditSavedCV = (record) => {
+    loadSavedCVForEditing(record);
+    setAppMode('single');
+    setActiveStep(2);
+  };
+
+  const handlePreviewSavedCV = (record) => {
+    loadSavedCVForEditing(record);
+    setAppMode('single');
+    setActiveStep(3);
+  };
+
+  const handleDownloadSavedSingle = (record) => {
+    exporterRef.current?.exportSingleCV({
+      data: record.data,
+      templateIndex: typeof record.templateIndex === 'number' ? record.templateIndex : 0,
+      fitMode: record.fitMode || 'auto-1page',
+    });
+  };
+
+  const handleDownloadZip = (records) => {
+    exporterRef.current?.exportBatchAsZip(records);
+  };
+
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden font-sans flex flex-col bg-[#0B1120] print:block print:min-h-0 print:overflow-visible print:bg-white text-slate-100">
       {/* Ambient Canvas Background */}
@@ -49,12 +107,39 @@ function CVApp() {
         <div className="absolute bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] bg-blue-500/20 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
-      {/* Top 3-Step Navigation Bar */}
-      <StepperHeader activeStep={activeStep} onStepChange={setActiveStep} />
+      {/* Top Navigation & Stepper */}
+      <StepperHeader
+        appMode={appMode}
+        onModeChange={setAppMode}
+        activeStep={activeStep}
+        onStepChange={setActiveStep}
+      />
 
-      {/* Active Step Content */}
+      {/* Main Content */}
       <div className="relative z-10 flex-1 flex flex-col print:block">
-        {activeStep === 1 && (
+        {appMode === 'bulk' && (
+          <BulkGenerateView
+            onEditSavedCV={handleEditSavedCV}
+            onPreviewSavedCV={handlePreviewSavedCV}
+            onDownloadSingle={handleDownloadSavedSingle}
+            onDownloadZip={handleDownloadZip}
+          />
+        )}
+
+        {appMode === 'saved' && (
+          <SavedCVsView
+            onEditSavedCV={handleEditSavedCV}
+            onPreviewSavedCV={handlePreviewSavedCV}
+            onDownloadSingle={handleDownloadSavedSingle}
+            onDownloadZip={handleDownloadZip}
+            onGoToSingle={() => {
+              setAppMode('single');
+              setActiveStep(1);
+            }}
+          />
+        )}
+
+        {appMode === 'single' && activeStep === 1 && (
           <IntakeStep
             onComplete={() => setActiveStep(2)}
             onSkipToReview={() => setActiveStep(2)}
@@ -62,14 +147,14 @@ function CVApp() {
           />
         )}
 
-        {activeStep === 2 && (
+        {appMode === 'single' && activeStep === 2 && (
           <ReviewStep
             onBack={() => setActiveStep(1)}
             onNext={() => setActiveStep(3)}
           />
         )}
 
-        {activeStep === 3 && (
+        {appMode === 'single' && activeStep === 3 && (
           <div className="flex flex-col items-center py-8 print:block print:py-0 pb-36 print:pb-0">
             {/* Active Template + Page Fit Controls Bar */}
             <div className="mb-5 print:hidden flex flex-wrap items-center justify-center gap-3 px-4">
@@ -125,6 +210,15 @@ function CVApp() {
                   </button>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => saveCurrentToLibrary()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 hover:text-white cursor-pointer"
+              >
+                <BookmarkCheck size={13} className="text-emerald-400" />
+                Save to Library
+              </button>
             </div>
 
             {/* True A4 CV Presentation Wrapper */}
@@ -162,7 +256,6 @@ function CVApp() {
                 </div>
 
                 <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-1">
-                  {/* Subtle Ink Group */}
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-300 mb-2">
                       Subtle Ink — Print Clean (01–10)
@@ -202,7 +295,6 @@ function CVApp() {
                     </div>
                   </div>
 
-                  {/* Pure B&W Group */}
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-2">
                       Pure Black &amp; White Monochrome (11–15)
@@ -246,7 +338,7 @@ function CVApp() {
 
             {/* Floating Glassmorphic Template Switcher Dock */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 print:hidden max-w-[96vw]">
-              <div className="bg-slate-900/85 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)] rounded-full px-4 py-2.5 flex items-center gap-3">
+              <div className="bg-slate-900/85 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)] rounded-full px-4 py-2.5 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setActiveStep(2)}
@@ -254,12 +346,11 @@ function CVApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   <SlidersHorizontal size={13} />
-                  <span className="hidden md:inline">Edit Data</span>
+                  <span className="hidden md:inline">Edit</span>
                 </button>
 
                 <div className="w-px h-7 bg-white/10" />
 
-                {/* Prev / All Templates / Next */}
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -295,49 +386,36 @@ function CVApp() {
                   </button>
                 </div>
 
-                {/* Quick Numbered Pills (visible on larger screens) */}
-                <div className="hidden xl:flex gap-1 items-center border-l border-white/10 pl-3">
-                  {TEMPLATE_META.map((tpl, i) => {
-                    const isActive = safeIndex === i;
-                    return (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => setActiveTemplateIndex(i)}
-                        title={`${tpl.number} · ${tpl.name}`}
-                        className={`w-7 h-7 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                          isActive
-                            ? 'bg-indigo-600 text-white shadow scale-110'
-                            : 'bg-white/5 text-slate-400 hover:bg-white/15 hover:text-white'
-                        }`}
-                      >
-                        {i + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <div className="w-px h-7 bg-white/10" />
 
+                {/* 1-Click Direct PDF Download */}
+                <button
+                  type="button"
+                  onClick={handleDirectDownloadCurrent}
+                  className="flex shrink-0 items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-full text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <Download size={14} />
+                  Download PDF
+                </button>
+
+                {/* Native Print Option */}
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex shrink-0 items-center gap-2 px-5 py-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-full text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                  title="Print via Browser Dialog"
+                  className="flex shrink-0 items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/15 border border-white/10 text-white rounded-full text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
-                    />
-                  </svg>
-                  Export PDF
+                  <Printer size={14} />
+                  <span className="hidden sm:inline">Print</span>
                 </button>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Offscreen 1-Click PDF & Bulk ZIP Export Host */}
+      <OffscreenCVExporter ref={exporterRef} />
     </div>
   );
 }

@@ -240,6 +240,7 @@ export const A4Page = ({
               {/* Screen-Only Visual Page Break Separator */}
               {pageNum < layout.pageCount && (
                 <div
+                  data-export-ignore="true"
                   style={{ top: `${pageNum * A4_HEIGHT_MM}mm` }}
                   className="absolute left-0 right-0 -translate-y-1/2 z-30 pointer-events-none print:hidden flex items-center"
                 >
@@ -287,7 +288,7 @@ export const ContactIcon = ({ icon, value = '', index = 0, size = 13, className 
  * Zero-flow-height hover-revealed Add button so Screen Preview height === Print PDF height 1:1.
  */
 export const AddBtn = ({ onClick, text, className = '' }) => (
-  <div className="relative h-0 overflow-visible print:hidden">
+  <div data-export-ignore="true" className="relative h-0 overflow-visible print:hidden">
     <button
       type="button"
       onClick={onClick}
@@ -302,6 +303,7 @@ export const AddBtn = ({ onClick, text, className = '' }) => (
 export const RemoveBtn = ({ onClick, title = 'Remove', className = '' }) => (
   <button
     type="button"
+    data-export-ignore="true"
     onClick={onClick}
     title={title}
     className={`opacity-0 group-hover/item:opacity-100 focus:opacity-100 p-0.5 rounded hover:bg-red-500/15 hover:text-red-500 transition-all print:hidden cursor-pointer shrink-0 ${className}`}
