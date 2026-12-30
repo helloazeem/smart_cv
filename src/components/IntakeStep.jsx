@@ -30,6 +30,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
   const [passportFile, setPassportFile] = useState(null);
   const [passportPreviewUrl, setPassportPreviewUrl] = useState(null);
   const [passportPhotoBox, setPassportPhotoBox] = useState(null);
+  const [hasCustomPhoto, setHasCustomPhoto] = useState(false);
   const [supportingFiles, setSupportingFiles] = useState([]);
 
   const [categoryId, setCategoryId] = useState('warehouse');
@@ -89,7 +90,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
       let extractedPhotoUrl = null;
       if (result.passportPhotoBox) {
         setPassportPhotoBox(result.passportPhotoBox);
-        if (passportPreviewUrl) {
+        if (!hasCustomPhoto && passportPreviewUrl) {
           try {
             setStageText('Auto-resizing portrait from passport...');
             const cropped = await cropRegionFromImage(passportPreviewUrl, result.passportPhotoBox);
@@ -225,6 +226,7 @@ export default function IntakeStep({ onComplete, onGoToTemplates, onSkipToReview
           <PhotoStudio
             passportPreviewUrl={passportPreviewUrl}
             passportPhotoBox={passportPhotoBox}
+            onPhotoUploaded={() => setHasCustomPhoto(true)}
           />
         </div>
 

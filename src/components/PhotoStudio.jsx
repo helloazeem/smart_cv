@@ -26,6 +26,7 @@ export default function PhotoStudio({
   passportPreviewUrl = null,
   passportPhotoBox = null,
   compact = false,
+  onPhotoUploaded = null,
 }) {
   const { data, updatePersonal } = useCV();
   const fileInputRef = useRef(null);
@@ -108,6 +109,7 @@ export default function PhotoStudio({
     if (!file || !file.type.startsWith('image/')) return;
     const url = await fileToDataUrl(file);
     setSourceUrl(url);
+    onPhotoUploaded?.();
     await runSmartAutoFrame(url, presetId);
   };
 
