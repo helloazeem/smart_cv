@@ -36,7 +36,13 @@ export default function Template5Atelier() {
   } = useCV();
 
   return (
-    <A4Page className="bg-[#FCFBF8] text-stone-800 font-dm px-12 py-10 flex flex-col gap-6">
+    <A4Page
+      className="text-stone-800 font-dm"
+      pageBgStyle={{ backgroundColor: '#FCFBF8' }}
+      accentColor="#881337"
+      headerInsetClass="left-0 right-0 px-10"
+    >
+      <div className="px-10 py-7 flex flex-col gap-4.5">
       {/* CENTERED EDITORIAL PRESTIGE MASTHEAD */}
       <header className="flex flex-col items-center text-center pb-5 border-b border-stone-300">
         <PhotoUpload className="w-20 h-20 rounded-full ring-2 ring-[#881337]/30 ring-offset-2 ring-offset-[#FCFBF8] mb-3.5" />
@@ -88,7 +94,7 @@ export default function Template5Atelier() {
         <SectionRule title="Professional Experience" />
         <div className="space-y-5">
           {data.experience.map((exp, i) => (
-            <div key={exp.id} className="group/item print-avoid-break">
+            <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
               <div className="flex items-baseline justify-between gap-3">
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <EditableText
@@ -157,7 +163,7 @@ export default function Template5Atelier() {
         <SectionRule title="Education" />
         <div className="space-y-4">
           {data.education.map((edu, i) => (
-            <div key={edu.id} className="group/item print-avoid-break">
+            <div key={edu.id} data-cv-block className="group/item print-avoid-break">
               <div className="flex items-baseline justify-between gap-2">
                 <EditableText
                   tagName="h4"
@@ -200,7 +206,7 @@ export default function Template5Atelier() {
       </section>
 
       {/* BOTTOM 2-COLUMN BASE: COMPETENCIES & PERSONAL DETAILS */}
-      <div className="grid grid-cols-12 gap-8 pt-2 border-t border-stone-200">
+      <div data-cv-block className="grid grid-cols-12 gap-7 pt-2 border-t border-stone-200">
         <section className="col-span-8">
           <h3 className="font-playfair text-[11.5px] font-semibold tracking-[0.2em] text-[#881337] uppercase mb-3">
             Core Competencies
@@ -288,6 +294,7 @@ export default function Template5Atelier() {
             </div>
           )}
         </section>
+      </div>
       </div>
     </A4Page>
   );

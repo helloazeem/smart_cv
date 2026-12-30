@@ -26,7 +26,11 @@ export default function Template9Carbon() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-zinc-800 font-sans flex flex-col">
+    <A4Page
+      className="bg-white text-zinc-800 font-sans"
+      accentColor="#0284C7"
+      headerInsetClass="left-0 right-0 px-9"
+    >
       {/* ASYMMETRIC SPLIT HEADER: DARK CARBON LEFT + CRISP WHITE RIGHT */}
       <header className="grid grid-cols-12 border-b border-zinc-200">
         <div className="col-span-7 bg-[#18181B] text-white px-9 py-8 flex flex-col justify-center relative">
@@ -71,7 +75,7 @@ export default function Template9Carbon() {
       </header>
 
       {/* MAIN BODY */}
-      <div className="px-9 py-8 flex flex-col gap-7 flex-1">
+      <div className="px-9 py-6 flex flex-col gap-5">
         {/* Summary */}
         <section>
           <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-2.5">
@@ -85,16 +89,16 @@ export default function Template9Carbon() {
         </section>
 
         {/* 2-COLUMN STRUCTURED BODY */}
-        <div className="grid grid-cols-12 gap-8 flex-1">
+        <div className="grid grid-cols-12 gap-7">
           {/* LEFT: Experience & Education (8 cols) */}
-          <div className="col-span-8 space-y-7">
+          <div data-cv-column className="col-span-8 space-y-5">
             <section>
               <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-4">
                 Work Experience
               </h3>
               <div className="space-y-5 pl-4">
                 {data.experience.map((exp, i) => (
-                  <div key={exp.id} className="group/item print-avoid-break">
+                  <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <EditableText
@@ -163,7 +167,7 @@ export default function Template9Carbon() {
               </h3>
               <div className="space-y-4 pl-4">
                 {data.education.map((edu, i) => (
-                  <div key={edu.id} className="group/item print-avoid-break bg-[#F0F9FF]/60 border border-sky-100 rounded-lg p-3.5">
+                  <div key={edu.id} data-cv-block className="group/item print-avoid-break bg-[#F0F9FF]/60 border border-sky-100 rounded-lg p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <EditableText
@@ -209,8 +213,8 @@ export default function Template9Carbon() {
           </div>
 
           {/* RIGHT: Competencies & Personal (4 cols) */}
-          <aside className="col-span-4 space-y-6">
-            <section>
+          <aside data-cv-column className="col-span-4 space-y-4">
+            <section data-cv-block className="group/sec">
               <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3.5">
                 Competencies
               </h3>
@@ -241,7 +245,7 @@ export default function Template9Carbon() {
             </section>
 
             {data.skills?.length > 0 && (
-              <section>
+              <section data-cv-block>
                 <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3">
                   Trade Skills
                 </h3>
@@ -257,7 +261,7 @@ export default function Template9Carbon() {
             )}
 
             {data.languages?.length > 0 && (
-              <section>
+              <section data-cv-block>
                 <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3">
                   Languages
                 </h3>
@@ -275,8 +279,8 @@ export default function Template9Carbon() {
               </section>
             )}
 
-            <section>
-              <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3.5">
+            <section data-cv-block className="group/sec">
+              <h3 className="font-outfit text-[11.5px] font-bold tracking-[0.18em] text-zinc-900 uppercase border-l-4 border-[#0284C7] pl-3 mb-3">
                 Personal Details
               </h3>
               <div className="space-y-2.5 pl-3 text-[11.5px]">

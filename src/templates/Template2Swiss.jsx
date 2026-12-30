@@ -26,7 +26,12 @@ export default function Template2Swiss() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-zinc-900 font-sans px-11 py-10 flex flex-col gap-6">
+    <A4Page
+      className="bg-white text-zinc-900 font-sans"
+      accentColor="#DC2626"
+      headerInsetClass="left-0 right-0 px-10"
+    >
+      <div className="px-10 py-7 flex flex-col gap-4.5">
       {/* SWISS MASTHEAD */}
       <header className="border-b-2 border-zinc-950 pb-6">
         <div className="flex items-start justify-between gap-6">
@@ -74,7 +79,7 @@ export default function Template2Swiss() {
       </header>
 
       {/* 01 / PROFILE */}
-      <section className="grid grid-cols-12 gap-5 border-b border-zinc-200 pb-5">
+      <section data-cv-block className="grid grid-cols-12 gap-5 border-b border-zinc-200 pb-4">
         <div className="col-span-3">
           <span className="font-mono-code text-[10.5px] font-semibold text-[#DC2626] block">01</span>
           <h3 className="font-grotesk text-[11px] font-bold tracking-[0.16em] text-zinc-950 uppercase mt-0.5">
@@ -100,7 +105,7 @@ export default function Template2Swiss() {
         </div>
         <div className="col-span-9 space-y-5">
           {data.experience.map((exp, i) => (
-            <div key={exp.id} className="group/item print-avoid-break">
+            <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
               <div className="flex items-baseline justify-between gap-3">
                 <EditableText
                   tagName="h4"
@@ -167,7 +172,7 @@ export default function Template2Swiss() {
       </section>
 
       {/* 03 / COMPETENCIES */}
-      <section className="grid grid-cols-12 gap-5 border-b border-zinc-200 pb-5">
+      <section data-cv-block className="group/sec grid grid-cols-12 gap-5 border-b border-zinc-200 pb-4">
         <div className="col-span-3">
           <span className="font-mono-code text-[10.5px] font-semibold text-[#DC2626] block">03</span>
           <h3 className="font-grotesk text-[11px] font-bold tracking-[0.16em] text-zinc-950 uppercase mt-0.5">
@@ -225,7 +230,7 @@ export default function Template2Swiss() {
         </div>
         <div className="col-span-9 space-y-5">
           {data.education.map((edu, i) => (
-            <div key={edu.id} className="group/item print-avoid-break">
+            <div key={edu.id} data-cv-block className="group/item print-avoid-break">
               <div className="flex items-baseline justify-between gap-2">
                 <EditableText
                   tagName="h4"
@@ -267,7 +272,7 @@ export default function Template2Swiss() {
 
           {/* Languages (CEFR) */}
           {data.languages?.length > 0 && (
-            <div className="pt-3 border-t border-zinc-200">
+            <div data-cv-block className="pt-3 border-t border-zinc-200">
               <EditableLanguagesList
                 languages={data.languages}
                 onUpdate={(idx, field, val) => updateArray('languages', idx, field, val)}
@@ -281,7 +286,7 @@ export default function Template2Swiss() {
           )}
 
           {/* Personal Details strip */}
-          <div className="pt-4 border-t border-zinc-200 grid grid-cols-3 gap-4">
+          <div data-cv-block className="group/sec pt-3 border-t border-zinc-200 grid grid-cols-3 gap-3">
             {data.personalDetails.map((pd, i) => (
               <div key={pd.id} className="group/item flex items-start justify-between gap-1">
                 <div>
@@ -307,6 +312,7 @@ export default function Template2Swiss() {
           />
         </div>
       </section>
+      </div>
     </A4Page>
   );
 }

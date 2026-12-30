@@ -26,9 +26,18 @@ export default function Template6Studio() {
   } = useCV();
 
   return (
-    <A4Page className="flex bg-white text-slate-800 font-sans">
+    <A4Page
+      className="text-slate-800 font-sans"
+      pageBgStyle={{
+        backgroundImage:
+          'linear-gradient(to right, #FFFFFF 0%, #FFFFFF 66%, #F4F2EC 66%, #F4F2EC 100%)',
+      }}
+      accentColor="#047857"
+      headerInsetClass="left-0 right-[34%] px-8"
+    >
+      <div className="flex w-full">
       {/* LEFT MAIN NARRATIVE (66%) */}
-      <main className="w-[66%] px-9 py-10 flex flex-col gap-7 bg-white">
+      <main data-cv-column className="w-[66%] px-8 py-7 flex flex-col gap-5">
         {/* Bold Studio Header */}
         <header>
           <EditableText
@@ -67,7 +76,7 @@ export default function Template6Studio() {
           </h3>
           <div className="space-y-6">
             {data.experience.map((exp, i) => (
-              <div key={exp.id} className="group/item print-avoid-break">
+              <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
                 <div className="flex items-baseline justify-between gap-2">
                   <EditableText
                     tagName="h4"
@@ -140,7 +149,7 @@ export default function Template6Studio() {
           </h3>
           <div className="space-y-4">
             {data.education.map((edu, i) => (
-              <div key={edu.id} className="group/item print-avoid-break pb-3 border-b border-slate-100 last:border-0">
+              <div key={edu.id} data-cv-block className="group/item print-avoid-break pb-3 border-b border-slate-100 last:border-0">
                 <div className="flex items-baseline justify-between gap-2">
                   <EditableText
                     tagName="h4"
@@ -184,12 +193,12 @@ export default function Template6Studio() {
       </main>
 
       {/* RIGHT WARM STONE SIDEBAR (34%) */}
-      <aside className="w-[34%] bg-[#F4F2EC] border-l border-stone-200/80 px-7 py-9 flex flex-col gap-7 shrink-0">
+      <aside data-cv-column className="w-[34%] border-l border-stone-200/80 px-6 py-7 flex flex-col gap-5 shrink-0">
         {/* Studio Portrait */}
-        <PhotoUpload className="w-full aspect-square max-w-[168px] mx-auto rounded-2xl shadow-md ring-4 ring-white" />
+        <PhotoUpload className="w-full aspect-square max-w-[148px] mx-auto rounded-2xl shadow-md ring-4 ring-white" />
 
         {/* Contact */}
-        <section>
+        <section data-cv-block className="group/sec">
           <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
             Contact
           </h2>
@@ -216,7 +225,7 @@ export default function Template6Studio() {
         </section>
 
         {/* Core Competencies */}
-        <section>
+        <section data-cv-block className="group/sec">
           <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
             Competencies
           </h2>
@@ -248,7 +257,7 @@ export default function Template6Studio() {
 
         {/* Trade Skills */}
         {data.skills?.length > 0 && (
-          <section>
+          <section data-cv-block>
             <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
               Trade Skills
             </h2>
@@ -265,7 +274,7 @@ export default function Template6Studio() {
 
         {/* Languages */}
         {data.languages?.length > 0 && (
-          <section>
+          <section data-cv-block>
             <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
               Languages (CEFR)
             </h2>
@@ -282,7 +291,7 @@ export default function Template6Studio() {
         )}
 
         {/* Personal Details */}
-        <section>
+        <section data-cv-block className="group/sec">
           <h2 className="font-outfit text-[10.5px] font-bold tracking-[0.2em] text-[#047857] uppercase pb-2 mb-3 border-b border-stone-300/80">
             Personal Details
           </h2>
@@ -312,6 +321,7 @@ export default function Template6Studio() {
           />
         </section>
       </aside>
+      </div>
     </A4Page>
   );
 }

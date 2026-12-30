@@ -26,22 +26,31 @@ export default function Template1Obsidian() {
   } = useCV();
 
   return (
-    <A4Page className="flex bg-white text-slate-800 font-sans">
-      {/* LEFT OBSIDIAN RAIL (33%) */}
-      <aside className="w-[33%] bg-[#0F172A] text-slate-100 px-7 py-9 flex flex-col justify-between shrink-0 relative">
-        {/* Top gold accent bar */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#C8A24A] via-[#E2C275] to-[#9E7B2F]" />
+    <A4Page
+      className="text-slate-800 font-sans"
+      pageBgStyle={{
+        backgroundImage:
+          'linear-gradient(to right, #0F172A 0%, #0F172A 33%, #FFFFFF 33%, #FFFFFF 100%)',
+      }}
+      accentColor="#C8A24A"
+      headerInsetClass="left-[33%] right-0 px-8"
+    >
+      <div className="flex w-full">
+        {/* LEFT OBSIDIAN RAIL (33%) */}
+        <aside data-cv-column className="w-[33%] text-slate-100 px-6 py-7 flex flex-col shrink-0 relative">
+          {/* Top gold accent bar */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#C8A24A] via-[#E2C275] to-[#9E7B2F]" />
 
-        <div className="space-y-8">
-          {/* Portrait */}
-          <div className="flex flex-col items-center pt-1">
-            <div className="p-1 rounded-full bg-gradient-to-b from-[#C8A24A] to-[#C8A24A]/20">
-              <PhotoUpload className="w-32 h-32 rounded-full ring-2 ring-[#0F172A]" />
+          <div className="space-y-5">
+            {/* Portrait */}
+            <div data-cv-block className="flex flex-col items-center pt-1">
+              <div className="p-1 rounded-full bg-gradient-to-b from-[#C8A24A] to-[#C8A24A]/20">
+                <PhotoUpload className="w-28 h-28 rounded-full ring-2 ring-[#0F172A]" />
+              </div>
             </div>
-          </div>
 
-          {/* Contact */}
-          <section>
+            {/* Contact */}
+            <section data-cv-block className="group/sec">
             <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3.5 border-b border-white/10">
               Contact
             </h2>
@@ -68,7 +77,7 @@ export default function Template1Obsidian() {
           </section>
 
           {/* Core Competencies */}
-          <section>
+          <section data-cv-block className="group/sec">
             <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3.5 border-b border-white/10">
               Core Competencies
             </h2>
@@ -103,7 +112,7 @@ export default function Template1Obsidian() {
 
           {/* Trade Skills */}
           {data.skills?.length > 0 && (
-            <section>
+            <section data-cv-block className="group/sec">
               <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3 border-b border-white/10">
                 Key Skills
               </h2>
@@ -120,7 +129,7 @@ export default function Template1Obsidian() {
 
           {/* Languages */}
           {data.languages?.length > 0 && (
-            <section>
+            <section data-cv-block className="group/sec">
               <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3 border-b border-white/10">
                 Languages (CEFR)
               </h2>
@@ -137,7 +146,7 @@ export default function Template1Obsidian() {
           )}
 
           {/* Personal Details */}
-          <section>
+          <section data-cv-block className="group/sec">
             <h2 className="font-jakarta text-[10.5px] font-bold tracking-[0.22em] text-[#D4B062] uppercase pb-2 mb-3.5 border-b border-white/10">
               Personal Details
             </h2>
@@ -170,7 +179,7 @@ export default function Template1Obsidian() {
       </aside>
 
       {/* RIGHT MAIN CANVAS (67%) */}
-      <main className="w-[67%] px-9 py-10 flex flex-col gap-7 bg-white">
+      <main data-cv-column className="w-[67%] px-8 py-7 flex flex-col gap-5">
         {/* Identity Header */}
         <header className="border-l-[3px] border-[#C8A24A] pl-5 py-0.5">
           <EditableText
@@ -212,7 +221,7 @@ export default function Template1Obsidian() {
           </div>
           <div className="space-y-5">
             {data.experience.map((exp, i) => (
-              <div key={exp.id} className="group/item print-avoid-break relative pl-4 border-l-2 border-slate-200">
+              <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break relative pl-4 border-l-2 border-slate-200">
                 <div className="flex items-start justify-between gap-3 mb-0.5">
                   <div className="flex-1">
                     <EditableText
@@ -285,7 +294,7 @@ export default function Template1Obsidian() {
           </div>
           <div className="space-y-4">
             {data.education.map((edu, i) => (
-              <div key={edu.id} className="group/item print-avoid-break bg-slate-50/80 border border-slate-200/80 rounded-lg p-3.5">
+              <div key={edu.id} data-cv-block className="group/item print-avoid-break bg-slate-50/80 border border-slate-200/80 rounded-lg p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <EditableText
@@ -335,6 +344,7 @@ export default function Template1Obsidian() {
           />
         </section>
       </main>
+      </div>
     </A4Page>
   );
 }

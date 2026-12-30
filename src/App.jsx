@@ -7,7 +7,7 @@ import IntakeStep from './components/IntakeStep';
 import ReviewStep from './components/ReviewStep';
 
 function CVApp() {
-  const { activeTemplateIndex, setActiveTemplateIndex } = useCV();
+  const { activeTemplateIndex, setActiveTemplateIndex, fitMode, setFitMode, pageStats } = useCV();
   const [activeStep, setActiveStep] = useState(1);
 
   const activeMeta = TEMPLATE_META[activeTemplateIndex] || TEMPLATE_META[0];
@@ -18,7 +18,7 @@ function CVApp() {
   };
 
   return (
-    <div className="min-h-screen w-full relative overflow-x-hidden font-sans flex flex-col bg-[#0B1120] print:bg-white text-slate-100">
+    <div className="min-h-screen w-full relative overflow-x-hidden font-sans flex flex-col bg-[#0B1120] print:block print:min-h-0 print:overflow-visible print:bg-white text-slate-100">
       {/* Ambient Canvas Background */}
       <div className="fixed inset-0 z-0 pointer-events-none print:hidden overflow-hidden">
         <div
@@ -36,7 +36,7 @@ function CVApp() {
       <StepperHeader activeStep={activeStep} onStepChange={setActiveStep} />
 
       {/* Active Step Content */}
-      <div className="relative z-10 flex-1 flex flex-col">
+      <div className="relative z-10 flex-1 flex flex-col print:block">
         {activeStep === 1 && (
           <IntakeStep
             onComplete={() => setActiveStep(2)}
@@ -53,26 +53,66 @@ function CVApp() {
         )}
 
         {activeStep === 3 && (
-          <div className="flex flex-col items-center py-8 print:py-0 pb-36 print:pb-0">
-            {/* Active Template Top Pill */}
-            <div className="mb-5 print:hidden flex items-center gap-3 px-4 py-1.5 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/10 shadow-lg">
-              <span
-                className="w-2.5 h-2.5 rounded-full ring-2 ring-white/20"
-                style={{
-                  background: `linear-gradient(135deg, ${activeMeta.swatchPrimary} 50%, ${activeMeta.swatchAccent} 50%)`,
-                }}
-              />
-              <span className="text-xs font-bold tracking-wide text-white">
-                {activeMeta.number} · {activeMeta.name}
-              </span>
-              <span className="text-[11px] text-slate-400 border-l border-white/10 pl-3">
-                {activeMeta.style}
-              </span>
+          <div className="flex flex-col items-center py-8 print:block print:py-0 pb-36 print:pb-0">
+            {/* Active Template + Page Fit Controls Bar */}
+            <div className="mb-5 print:hidden flex flex-wrap items-center justify-center gap-3 px-4">
+              <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/10 shadow-lg">
+                <span
+                  className="w-2.5 h-2.5 rounded-full ring-2 ring-white/20"
+                  style={{
+                    background: `linear-gradient(135deg, ${activeMeta.swatchPrimary} 50%, ${activeMeta.swatchAccent} 50%)`,
+                  }}
+                />
+                <span className="text-xs font-bold tracking-wide text-white">
+                  {activeMeta.number} · {activeMeta.name}
+                </span>
+                <span className="text-[11px] text-slate-400 border-l border-white/10 pl-3">
+                  {activeMeta.style}
+                </span>
+              </div>
+
+              {/* Live Page Count Badge + Fit Mode Switch */}
+              <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/10 shadow-lg">
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    pageStats.pageCount === 1
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/30'
+                  }`}
+                >
+                  {pageStats.pageCount} {pageStats.pageCount === 1 ? 'Page' : 'Pages'}
+                </span>
+
+                <div className="flex items-center bg-slate-950/80 rounded-full p-0.5 border border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => setFitMode('auto-1page')}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                      fitMode === 'auto-1page'
+                        ? 'bg-indigo-600 text-white shadow'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Auto-Fit 1 Page
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFitMode('multi-page')}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                      fitMode === 'multi-page'
+                        ? 'bg-indigo-600 text-white shadow'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Multi-Page
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* True A4 CV Presentation Wrapper */}
-            <div className="w-full flex justify-center px-4 print:px-0 overflow-x-auto print:overflow-visible">
-              <div className="relative group shrink-0">
+            <div className="w-full flex justify-center px-4 print:block print:px-0 overflow-x-auto print:overflow-visible">
+              <div className="relative group shrink-0 print:block">
                 <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/25 to-purple-500/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 rounded-3xl print:hidden" />
                 <div
                   id="cv-preview-paper"

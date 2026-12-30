@@ -26,9 +26,14 @@ export default function Template3Nordic() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-slate-800 font-dm flex flex-col">
+    <A4Page
+      className="bg-white text-slate-800 font-dm"
+      accentColor="#0D9488"
+      headerInsetClass="left-0 right-0 px-9"
+    >
+      <div className="flex flex-col">
       {/* FULL-BLEED FJORD TEAL HERO BANNER */}
-      <header className="bg-[#0F353B] text-white px-10 py-8 flex items-center gap-7 relative overflow-hidden">
+      <header className="bg-[#0F353B] text-white px-9 py-6 flex items-center gap-6 relative overflow-hidden">
         {/* Subtle geometric accent */}
         <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-[#14B8A6]/10 pointer-events-none" />
         <PhotoUpload className="w-28 h-28 rounded-2xl ring-2 ring-[#5EEAD4]/40 shadow-lg relative z-10" />
@@ -77,9 +82,9 @@ export default function Template3Nordic() {
       </div>
 
       {/* 2-COLUMN BODY (63% / 37%) */}
-      <div className="flex flex-1 px-10 py-8 gap-8">
+      <div className="flex px-9 py-6 gap-7">
         {/* LEFT MAIN COLUMN */}
-        <main className="w-[63%] flex flex-col gap-7">
+        <main data-cv-column className="w-[63%] flex flex-col gap-5">
           <section>
             <h3 className="font-outfit text-[12px] font-bold tracking-[0.18em] text-[#0F353B] uppercase flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-sm bg-[#0D9488]" />
@@ -87,7 +92,7 @@ export default function Template3Nordic() {
             </h3>
             <div className="space-y-5">
               {data.experience.map((exp, i) => (
-                <div key={exp.id} className="group/item print-avoid-break">
+                <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <EditableText
@@ -158,7 +163,7 @@ export default function Template3Nordic() {
             </h3>
             <div className="space-y-4">
               {data.education.map((edu, i) => (
-                <div key={edu.id} className="group/item print-avoid-break border-l-2 border-[#0D9488]/40 pl-4">
+                <div key={edu.id} data-cv-block className="group/item print-avoid-break border-l-2 border-[#0D9488]/40 pl-4">
                   <div className="flex items-start justify-between gap-2">
                     <EditableText
                       tagName="h4"
@@ -203,9 +208,9 @@ export default function Template3Nordic() {
         </main>
 
         {/* RIGHT TINTED SIDEBAR CARDS */}
-        <aside className="w-[37%] flex flex-col gap-5">
+        <aside data-cv-column className="w-[37%] flex flex-col gap-4">
           {/* Core Competencies Card */}
-          <section className="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+          <section data-cv-block className="group/sec bg-slate-50 border border-slate-200/80 rounded-xl p-4">
             <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3.5 pb-2 border-b border-slate-200">
               Core Competencies
             </h3>
@@ -237,7 +242,7 @@ export default function Template3Nordic() {
 
           {/* Trade Skills Card */}
           {data.skills?.length > 0 && (
-            <section className="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+            <section data-cv-block className="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
               <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3 pb-2 border-b border-slate-200">
                 Trade Skills
               </h3>
@@ -254,7 +259,7 @@ export default function Template3Nordic() {
 
           {/* Languages Card */}
           {data.languages?.length > 0 && (
-            <section className="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+            <section data-cv-block className="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
               <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3 pb-2 border-b border-slate-200">
                 Languages (CEFR)
               </h3>
@@ -271,7 +276,7 @@ export default function Template3Nordic() {
           )}
 
           {/* Personal Details Card */}
-          <section className="bg-[#F0FDFA]/70 border border-teal-100 rounded-xl p-5">
+          <section data-cv-block className="group/sec bg-[#F0FDFA]/70 border border-teal-100 rounded-xl p-4">
             <h3 className="font-outfit text-[11px] font-bold tracking-[0.18em] text-[#0F353B] uppercase mb-3.5 pb-2 border-b border-teal-200/70">
               Personal Details
             </h3>
@@ -301,6 +306,7 @@ export default function Template3Nordic() {
             />
           </section>
         </aside>
+      </div>
       </div>
     </A4Page>
   );

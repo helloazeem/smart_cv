@@ -32,7 +32,12 @@ export default function Template10Horizon() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-slate-800 font-sans px-12 py-10 flex flex-col gap-5.5">
+    <A4Page
+      className="bg-white text-slate-800 font-sans"
+      accentColor="#1E3A8A"
+      headerInsetClass="left-0 right-0 px-10"
+    >
+      <div className="px-10 py-7 flex flex-col gap-4">
       {/* FORTUNE-500 ATS EXECUTIVE HEADER */}
       <header className="flex items-center justify-between gap-6 pb-5 border-b border-slate-300">
         <div className="flex-1">
@@ -82,7 +87,7 @@ export default function Template10Horizon() {
       </section>
 
       {/* CORE COMPETENCIES (2-COLUMN MATRIX) */}
-      <section>
+      <section data-cv-block className="group/sec">
         <SectionHeading>Core Competencies</SectionHeading>
         <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[11.8px]">
           {data.competencies.map((comp, i) => (
@@ -130,7 +135,7 @@ export default function Template10Horizon() {
         <SectionHeading>Professional Experience</SectionHeading>
         <div className="space-y-4.5">
           {data.experience.map((exp, i) => (
-            <div key={exp.id} className="group/item print-avoid-break">
+            <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <EditableText
@@ -195,7 +200,7 @@ export default function Template10Horizon() {
       </section>
 
       {/* EDUCATION */}
-      <section>
+      <section data-cv-block className="group/sec">
         <SectionHeading>Education</SectionHeading>
         <div className="space-y-3.5">
           {data.education.map((edu, i) => (
@@ -243,7 +248,7 @@ export default function Template10Horizon() {
 
       {/* LANGUAGES (CEFR) */}
       {data.languages?.length > 0 && (
-        <section>
+        <section data-cv-block>
           <SectionHeading>Languages (CEFR)</SectionHeading>
           <EditableLanguagesList
             languages={data.languages}
@@ -258,7 +263,7 @@ export default function Template10Horizon() {
       )}
 
       {/* PERSONAL DETAILS FOOTER BAR */}
-      <section className="pt-1">
+      <section data-cv-block className="group/sec pt-1">
         <SectionHeading>Personal Details</SectionHeading>
         <div className="flex flex-wrap gap-x-8 gap-y-2 text-[11.5px]">
           {data.personalDetails.map((pd, i) => (
@@ -285,6 +290,7 @@ export default function Template10Horizon() {
           onClick={() => addItem('personalDetails', { id: Date.now().toString(), label: 'DETAIL', value: 'Value' })}
         />
       </section>
+      </div>
     </A4Page>
   );
 }

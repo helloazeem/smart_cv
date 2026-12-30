@@ -26,7 +26,13 @@ export default function Template7Bento() {
   } = useCV();
 
   return (
-    <A4Page className="bg-[#F1F5F9] text-slate-800 font-jakarta p-7 flex flex-col gap-4">
+    <A4Page
+      className="text-slate-800 font-jakarta"
+      pageBgStyle={{ backgroundColor: '#F1F5F9' }}
+      accentColor="#2563EB"
+      headerInsetClass="left-0 right-0 px-6"
+    >
+      <div className="p-6 flex flex-col gap-3.5">
       {/* HERO BENTO CARD */}
       <header className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs flex flex-col gap-4">
         <div className="flex items-center gap-5">
@@ -88,11 +94,11 @@ export default function Template7Bento() {
       </header>
 
       {/* BENTO BODY GRID */}
-      <div className="grid grid-cols-12 gap-4 flex-1">
+      <div className="grid grid-cols-12 gap-3.5">
         {/* LEFT COLUMN (8 cols): Experience + Education */}
-        <div className="col-span-8 flex flex-col gap-4">
+        <div data-cv-column className="col-span-8 flex flex-col gap-3.5">
           {/* Experience Bento Card */}
-          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <section className="group/sec bg-white rounded-2xl border border-slate-200/90 p-4.5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-[11px] font-bold tracking-[0.18em] text-slate-900 uppercase flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
@@ -101,7 +107,7 @@ export default function Template7Bento() {
             </div>
             <div className="space-y-5">
               {data.experience.map((exp, i) => (
-                <div key={exp.id} className="group/item print-avoid-break">
+                <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <EditableText
@@ -165,7 +171,7 @@ export default function Template7Bento() {
           </section>
 
           {/* Education Bento Card */}
-          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <section data-cv-block className="group/sec bg-white rounded-2xl border border-slate-200/90 p-4.5 shadow-xs">
             <h3 className="text-[11px] font-bold tracking-[0.18em] text-slate-900 uppercase flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
               Education
@@ -219,8 +225,8 @@ export default function Template7Bento() {
         </div>
 
         {/* RIGHT COLUMN (4 cols): Competencies + Personal Details */}
-        <aside className="col-span-4 flex flex-col gap-4">
-          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex-1">
+        <aside data-cv-column className="col-span-4 flex flex-col gap-3.5">
+          <section data-cv-block className="group/sec bg-white rounded-2xl border border-slate-200/90 p-4.5 shadow-xs">
             <h3 className="text-[11px] font-bold tracking-[0.18em] text-slate-900 uppercase flex items-center gap-2 mb-3.5">
               <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
               Competencies
@@ -264,7 +270,7 @@ export default function Template7Bento() {
           </section>
 
           {data.languages?.length > 0 && (
-            <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+            <section data-cv-block className="bg-white rounded-2xl border border-slate-200/90 p-4.5 shadow-xs">
               <h3 className="text-[11px] font-bold tracking-[0.18em] text-slate-900 uppercase flex items-center gap-2 mb-3">
                 <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
                 Languages (CEFR)
@@ -281,7 +287,7 @@ export default function Template7Bento() {
             </section>
           )}
 
-          <section className="bg-[#0F172A] text-white rounded-2xl p-5 shadow-xs">
+          <section data-cv-block className="group/sec bg-[#0F172A] text-white rounded-2xl p-4.5 shadow-xs">
             <h3 className="text-[10.5px] font-bold tracking-[0.18em] text-blue-300 uppercase mb-3">
               Personal Details
             </h3>
@@ -311,6 +317,7 @@ export default function Template7Bento() {
             />
           </section>
         </aside>
+      </div>
       </div>
     </A4Page>
   );

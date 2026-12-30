@@ -58,6 +58,12 @@ export const CVProvider = ({ children }) => {
   const [activeTemplateIndex, setActiveTemplateIndex] = useState(
     typeof saved?.activeTemplateIndex === 'number' ? saved.activeTemplateIndex : 0
   );
+  const [fitMode, setFitMode] = useState(saved?.fitMode || 'auto-1page');
+  const [pageStats, setPageStats] = useState({
+    pageCount: 1,
+    appliedScale: 1,
+    autoSwitchedToMulti: false,
+  });
   const [lastSavedAt, setLastSavedAt] = useState(saved?.savedAt || null);
 
   useEffect(() => {
@@ -66,6 +72,7 @@ export const CVProvider = ({ children }) => {
         data,
         passportFields,
         activeTemplateIndex,
+        fitMode,
         savedAt: Date.now(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -73,7 +80,7 @@ export const CVProvider = ({ children }) => {
     } catch {
       // Ignore quota errors gracefully
     }
-  }, [data, passportFields, activeTemplateIndex]);
+  }, [data, passportFields, activeTemplateIndex, fitMode]);
 
   const updatePersonal = (field, val) =>
     setData((prev) => ({ ...prev, personal: { ...prev.personal, [field]: val } }));
@@ -298,6 +305,10 @@ export const CVProvider = ({ children }) => {
         passportFields,
         activeTemplateIndex,
         setActiveTemplateIndex,
+        fitMode,
+        setFitMode,
+        pageStats,
+        setPageStats,
         lastSavedAt,
         updatePersonal,
         updateArray,

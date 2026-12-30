@@ -29,8 +29,18 @@
     print-color-adjust: exact !important;
   }
 
+  html,
   body {
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background-color: white !important;
+    overflow: visible !important;
+  }
+
+  #root {
+    display: block !important;
+    width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -40,12 +50,11 @@
   }
 
   #cv-preview-paper {
+    display: block !important;
     box-shadow: none !important;
     margin: 0 !important;
-    transform: none !important;
+    padding: 0 !important;
     width: 210mm !important;
-    min-height: 297mm !important;
-    overflow: visible !important;
     border: none !important;
   }
 
@@ -69,14 +78,4 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
-}
-
-/* CV A4 Base Style (Screen Preview) */
-.cv-a4 {
-  width: 210mm;
-  min-height: 297mm;
-  background: white;
-  color: #1e293b;
-  position: relative;
-  transform-origin: top center;
 }

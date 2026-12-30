@@ -26,11 +26,15 @@ export default function Template4Silicon() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-slate-800 font-jakarta flex flex-col">
+    <A4Page
+      className="bg-white text-slate-800 font-jakarta"
+      accentColor="#4F46E5"
+      headerInsetClass="left-0 right-0 px-9"
+    >
       {/* TOP INDIGO ACCENT STRIPE */}
       <div className="h-1.5 w-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#3B82F6]" />
 
-      <div className="px-10 py-8 flex flex-col gap-7 flex-1">
+      <div className="px-9 py-6 flex flex-col gap-5">
         {/* MODERN TECH HEADER */}
         <header className="flex items-center justify-between gap-6 pb-6 border-b border-slate-200">
           <div className="flex items-center gap-5">
@@ -89,9 +93,9 @@ export default function Template4Silicon() {
         </section>
 
         {/* TWO-COLUMN BODY WITH VERTICAL TIMELINE */}
-        <div className="grid grid-cols-12 gap-8 flex-1">
+        <div className="grid grid-cols-12 gap-7">
           {/* LEFT TIMELINE (8 cols) */}
-          <div className="col-span-8 space-y-7">
+          <div data-cv-column className="col-span-8 space-y-5">
             {/* Experience Timeline */}
             <section>
               <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-4">
@@ -99,7 +103,7 @@ export default function Template4Silicon() {
               </div>
               <div className="relative pl-5 border-l-2 border-indigo-100 space-y-6">
                 {data.experience.map((exp, i) => (
-                  <div key={exp.id} className="group/item print-avoid-break relative">
+                  <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break relative">
                     {/* Timeline Node */}
                     <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-[#4F46E5] ring-4 ring-indigo-50" />
                     <div className="flex items-start justify-between gap-2">
@@ -171,7 +175,7 @@ export default function Template4Silicon() {
               </div>
               <div className="relative pl-5 border-l-2 border-indigo-100 space-y-5">
                 {data.education.map((edu, i) => (
-                  <div key={edu.id} className="group/item print-avoid-break relative">
+                  <div key={edu.id} data-cv-block className="group/item print-avoid-break relative">
                     <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-white border-2 border-[#4F46E5]" />
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -219,8 +223,8 @@ export default function Template4Silicon() {
           </div>
 
           {/* RIGHT SKILLS & DETAILS (4 cols) */}
-          <aside className="col-span-4 space-y-6">
-            <section>
+          <aside data-cv-column className="col-span-4 space-y-4">
+            <section data-cv-block className="group/sec">
               <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
                 // Competencies
               </div>
@@ -254,7 +258,7 @@ export default function Template4Silicon() {
             </section>
 
             {data.skills?.length > 0 && (
-              <section>
+              <section data-cv-block>
                 <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
                   // Skills
                 </div>
@@ -270,7 +274,7 @@ export default function Template4Silicon() {
             )}
 
             {data.languages?.length > 0 && (
-              <section>
+              <section data-cv-block>
                 <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
                   // Languages
                 </div>
@@ -286,7 +290,7 @@ export default function Template4Silicon() {
               </section>
             )}
 
-            <section>
+            <section data-cv-block className="group/sec">
               <div className="font-mono-code text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4F46E5] mb-3">
                 // Personal
               </div>

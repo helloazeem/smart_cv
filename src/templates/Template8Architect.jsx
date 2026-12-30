@@ -26,11 +26,15 @@ export default function Template8Architect() {
   } = useCV();
 
   return (
-    <A4Page className="bg-white text-zinc-900 font-dm flex flex-col">
+    <A4Page
+      className="bg-white text-zinc-900 font-dm"
+      accentColor="#B45309"
+      headerInsetClass="left-0 right-0 px-10"
+    >
       {/* THIN BRONZE ARCHITECTURAL TOP RULE */}
       <div className="h-1 bg-[#B45309] w-full" />
 
-      <div className="px-11 py-10 flex flex-col gap-6 flex-1">
+      <div className="px-10 py-7 flex flex-col gap-4.5">
         {/* GALLERY HEADER */}
         <header className="grid grid-cols-12 gap-6 items-end pb-6 border-b border-zinc-200">
           <div className="col-span-3">
@@ -75,7 +79,7 @@ export default function Template8Architect() {
         </header>
 
         {/* BAND 1: SUMMARY */}
-        <section className="grid grid-cols-12 gap-6 pb-5 border-b border-zinc-100">
+        <section data-cv-block className="grid grid-cols-12 gap-6 pb-4 border-b border-zinc-100">
           <div className="col-span-3 pt-0.5">
             <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
               Summary
@@ -99,7 +103,7 @@ export default function Template8Architect() {
           </div>
           <div className="col-span-9 space-y-5">
             {data.experience.map((exp, i) => (
-              <div key={exp.id} className="group/item print-avoid-break">
+              <div key={exp.id} data-cv-block className="group/item group/sec print-avoid-break">
                 <div className="flex items-baseline justify-between gap-2">
                   <EditableText
                     tagName="h4"
@@ -166,7 +170,7 @@ export default function Template8Architect() {
         </section>
 
         {/* BAND 3: COMPETENCIES */}
-        <section className="grid grid-cols-12 gap-6 pb-5 border-b border-zinc-100">
+        <section data-cv-block className="group/sec grid grid-cols-12 gap-6 pb-4 border-b border-zinc-100">
           <div className="col-span-3 pt-0.5">
             <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
               Competencies
@@ -213,7 +217,7 @@ export default function Template8Architect() {
         </section>
 
         {/* BAND 4: EDUCATION */}
-        <section className="grid grid-cols-12 gap-6 pb-5 border-b border-zinc-100">
+        <section data-cv-block className="group/sec grid grid-cols-12 gap-6 pb-4 border-b border-zinc-100">
           <div className="col-span-3 pt-0.5">
             <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
               Education
@@ -265,7 +269,7 @@ export default function Template8Architect() {
 
         {/* BAND 4.5: LANGUAGES */}
         {data.languages?.length > 0 && (
-          <section className="grid grid-cols-12 gap-6 pb-5 border-b border-zinc-100">
+          <section data-cv-block className="grid grid-cols-12 gap-6 pb-4 border-b border-zinc-100">
             <div className="col-span-3 pt-0.5">
               <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
                 Languages
@@ -286,7 +290,7 @@ export default function Template8Architect() {
         )}
 
         {/* BAND 5: PERSONAL DETAILS */}
-        <section className="grid grid-cols-12 gap-6">
+        <section data-cv-block className="group/sec grid grid-cols-12 gap-6">
           <div className="col-span-3 pt-0.5">
             <h3 className="font-grotesk text-[10.5px] font-bold tracking-[0.2em] text-[#B45309] uppercase">
               Personal
