@@ -19,6 +19,7 @@ export const A4Page = ({
   const rootRef = useRef(null);
   const contentRef = useRef(null);
   const rulerRef = useRef(null);
+  const isComputingRef = useRef(false);
 
   const [layout, setLayout] = useState({
     pageCount: 1,
@@ -35,117 +36,128 @@ export const A4Page = ({
     let rafId = null;
 
     const computeLayout = () => {
-      const pageHeightPx = ruler.getBoundingClientRect().height || 1122.5;
-      const pxPerMm = pageHeightPx / A4_HEIGHT_MM;
-      const footerSafePx = FOOTER_SAFE_MM * pxPerMm;
-      const headerSafePx = HEADER_SAFE_MM * pxPerMm;
-      const usablePagePx = pageHeightPx - headerSafePx - footerSafePx;
+      isComputingRef.current = true;
+      try {
+        const pageHeightPx = ruler.getBoundingClientRect().height || 1122.5;
+        const pxPerMm = pageHeightPx / A4_HEIGHT_MM;
+        const footerSafePx = FOOTER_SAFE_MM * pxPerMm;
+        const headerSafePx = HEADER_SAFE_MM * pxPerMm;
+        const usablePagePx = pageHeightPx - headerSafePx - footerSafePx;
 
-      // 1. Reset any prior pagination pushes & scaling to measure natural height
-      const pushed = content.querySelectorAll('[data-page-push]');
-      pushed.forEach((el) => {
-        el.style.marginTop = '';
-        delete el.dataset.pagePush;
-      });
-      content.style.transform = '';
-      content.style.width = '';
+        // 1. Reset any prior pagination pushes & scaling to measure true natural height
+        const pushed = content.querySelectorAll('[data-page-push]');
+        pushed.forEach((el) => {
+          el.style.marginTop = '';
+          delete el.dataset.pagePush;
+        });
+        content.style.transform = '';
+        content.style.width = '';
 
-      const naturalHeight = content.scrollHeight;
+        const naturalHeight = Math.ceil(content.getBoundingClientRect().height);
 
-      // 2. Auto-Fit 1 Page mode
-      if (fitMode === 'auto-1page') {
-        if (naturalHeight <= pageHeightPx) {
-          const next = { pageCount: 1, scale: 1, autoSwitchedToMulti: false };
-          setLayout((prev) =>
-            prev.pageCount === next.pageCount &&
-            prev.scale === next.scale &&
-            prev.autoSwitchedToMulti === next.autoSwitchedToMulti
-              ? prev
-              : next
-          );
-          setPageStats({ pageCount: 1, appliedScale: 1, autoSwitchedToMulti: false });
-          return;
-        }
+        // 2. Auto-Fit 1 Page mode
+        if (fitMode === 'auto-1page') {
+          if (naturalHeight <= pageHeightPx + 2) {
+            const next = { pageCount: 1, scale: 1, autoSwitchedToMulti: false };
+            setLayout((prev) =>
+              prev.pageCount === next.pageCount &&
+              prev.scale === next.scale &&
+              prev.autoSwitchedToMulti === next.autoSwitchedToMulti
+                ? prev
+                : next
+            );
+            setPageStats({ pageCount: 1, appliedScale: 1, autoSwitchedToMulti: false });
+            return;
+          }
 
-        if (naturalHeight <= pageHeightPx * MAX_AUTOFIT_RATIO) {
-          const s = Math.max(0.76, (pageHeightPx - 4) / naturalHeight);
-          const roundedS = Number(s.toFixed(4));
-          content.style.width = `${(A4_WIDTH_MM / roundedS).toFixed(3)}mm`;
-          content.style.transform = `scale(${roundedS})`;
-          content.style.transformOrigin = 'top left';
+          if (naturalHeight <= pageHeightPx * MAX_AUTOFIT_RATIO) {
+            const s = Math.max(0.76, (pageHeightPx - 2) / naturalHeight);
+            const roundedS = Number(s.toFixed(4));
+            content.style.width = `${(A4_WIDTH_MM / roundedS).toFixed(3)}mm`;
+            content.style.transform = `scale(${roundedS})`;
+            content.style.transformOrigin = 'top left';
 
-          const next = { pageCount: 1, scale: roundedS, autoSwitchedToMulti: false };
-          setLayout((prev) =>
-            prev.pageCount === next.pageCount &&
-            prev.scale === next.scale &&
-            prev.autoSwitchedToMulti === next.autoSwitchedToMulti
-              ? prev
-              : next
-          );
-          setPageStats({ pageCount: 1, appliedScale: roundedS, autoSwitchedToMulti: false });
-          return;
-        }
-      }
-
-      // 3. Multi-Page Pagination (explicit Multi-Page mode or long CV > 1.32x A4)
-      const rootTop = root.getBoundingClientRect().top;
-      const columns = Array.from(content.querySelectorAll('[data-cv-column]'));
-      const flowContainers = columns.length > 0 ? columns : [content];
-
-      let maxBottom = 0;
-
-      for (const col of flowContainers) {
-        const blocks = Array.from(col.querySelectorAll('[data-cv-block]'));
-        for (const block of blocks) {
-          const rect = block.getBoundingClientRect();
-          const blockHeight = rect.height;
-          if (blockHeight <= 0 || blockHeight > usablePagePx) continue;
-
-          const relTop = rect.top - rootTop;
-          const relBottom = rect.bottom - rootTop;
-          const pageIdx = Math.max(0, Math.floor(relTop / pageHeightPx));
-          const safeBottom = (pageIdx + 1) * pageHeightPx - footerSafePx;
-
-          if (relBottom > safeBottom) {
-            const nextPageStart = (pageIdx + 1) * pageHeightPx + headerSafePx;
-            const currentMt = parseFloat(window.getComputedStyle(block).marginTop) || 0;
-            const delta = nextPageStart - relTop;
-            if (delta > 0) {
-              block.style.marginTop = `${currentMt + delta}px`;
-              block.dataset.pagePush = '1';
-            }
+            const next = { pageCount: 1, scale: roundedS, autoSwitchedToMulti: false };
+            setLayout((prev) =>
+              prev.pageCount === next.pageCount &&
+              prev.scale === next.scale &&
+              prev.autoSwitchedToMulti === next.autoSwitchedToMulti
+                ? prev
+                : next
+            );
+            setPageStats({ pageCount: 1, appliedScale: roundedS, autoSwitchedToMulti: false });
+            return;
           }
         }
 
-        const colRect = col.getBoundingClientRect();
-        const colBottom = colRect.bottom - rootTop;
-        if (colBottom > maxBottom) maxBottom = colBottom;
+        // 3. Multi-Page Pagination (explicit Multi-Page mode or long CV > 1.32x A4)
+        const rootTop = root.getBoundingClientRect().top;
+        const columns = Array.from(content.querySelectorAll('[data-cv-column]'));
+        const flowContainers = columns.length > 0 ? columns : [content];
+
+        let maxBottom = 0;
+
+        for (const col of flowContainers) {
+          const blocks = Array.from(col.querySelectorAll('[data-cv-block]'));
+          for (const block of blocks) {
+            const rect = block.getBoundingClientRect();
+            const blockHeight = rect.height;
+            if (blockHeight <= 0 || blockHeight > usablePagePx) continue;
+
+            const relTop = rect.top - rootTop;
+            const relBottom = rect.bottom - rootTop;
+            const pageIdx = Math.max(0, Math.floor(relTop / pageHeightPx));
+            const safeBottom = (pageIdx + 1) * pageHeightPx - footerSafePx;
+
+            if (relBottom > safeBottom) {
+              const nextPageStart = (pageIdx + 1) * pageHeightPx + headerSafePx;
+              const currentMt = parseFloat(window.getComputedStyle(block).marginTop) || 0;
+              const delta = nextPageStart - relTop;
+              if (delta > 0) {
+                block.style.marginTop = `${currentMt + delta}px`;
+                block.dataset.pagePush = '1';
+              }
+            }
+          }
+
+          const colRect = col.getBoundingClientRect();
+          const colBottom = colRect.bottom - rootTop;
+          if (colBottom > maxBottom) maxBottom = colBottom;
+        }
+
+        const finalContentBottom = Math.max(maxBottom, content.getBoundingClientRect().height);
+        const totalPages = Math.max(
+          1,
+          Math.min(10, Math.ceil((finalContentBottom - 2) / pageHeightPx))
+        );
+        const autoSwitched = fitMode === 'auto-1page' && totalPages > 1;
+
+        const next = {
+          pageCount: totalPages,
+          scale: 1,
+          autoSwitchedToMulti: autoSwitched,
+        };
+        setLayout((prev) =>
+          prev.pageCount === next.pageCount &&
+          prev.scale === next.scale &&
+          prev.autoSwitchedToMulti === next.autoSwitchedToMulti
+            ? prev
+            : next
+        );
+        setPageStats({
+          pageCount: totalPages,
+          appliedScale: 1,
+          autoSwitchedToMulti: autoSwitched,
+        });
+      } finally {
+        setTimeout(() => {
+          isComputingRef.current = false;
+        }, 0);
       }
-
-      const finalContentBottom = Math.max(maxBottom, content.scrollHeight);
-      const totalPages = Math.max(1, Math.ceil((finalContentBottom + 4) / pageHeightPx));
-      const autoSwitched = fitMode === 'auto-1page' && totalPages > 1;
-
-      const next = {
-        pageCount: totalPages,
-        scale: 1,
-        autoSwitchedToMulti: autoSwitched,
-      };
-      setLayout((prev) =>
-        prev.pageCount === next.pageCount &&
-        prev.scale === next.scale &&
-        prev.autoSwitchedToMulti === next.autoSwitchedToMulti
-          ? prev
-          : next
-      );
-      setPageStats({
-        pageCount: totalPages,
-        appliedScale: 1,
-        autoSwitchedToMulti: autoSwitched,
-      });
     };
 
     const scheduleCompute = () => {
+      if (isComputingRef.current) return;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(computeLayout);
     };
@@ -186,7 +198,7 @@ export const A4Page = ({
       />
 
       {/* Live React CV Content */}
-      <div ref={contentRef} className="w-full min-h-full">
+      <div ref={contentRef} className="w-full">
         {children}
       </div>
 
