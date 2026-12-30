@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -32,39 +33,38 @@ export default function Template3Nordic() {
       headerInsetClass="left-0 right-0 px-9"
     >
       <div className="flex flex-col">
-      {/* FULL-BLEED FJORD TEAL HERO BANNER */}
-      <header className="bg-[#0F353B] text-white px-9 py-6 flex items-center gap-6 relative overflow-hidden">
-        {/* Subtle geometric accent */}
-        <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-[#14B8A6]/10 pointer-events-none" />
-        <PhotoUpload className="w-28 h-28 rounded-2xl ring-2 ring-[#5EEAD4]/40 shadow-lg relative z-10" />
-        <div className="flex-1 relative z-10">
+      {/* PRINT-CLEAN ARCHITECTURAL TOP HEADER */}
+      <div className="h-[3px] w-full bg-[#0F4C5C]" />
+      <header className="bg-white text-slate-900 px-9 py-6 flex items-center gap-6 border-b border-slate-200">
+        <PassportPhoto />
+        <div className="flex-1">
           <EditableText
             tagName="h1"
-            className="font-outfit text-[32px] font-bold tracking-tight text-white leading-tight uppercase"
+            className="font-outfit text-[30px] font-bold tracking-tight text-slate-950 leading-tight uppercase"
             value={data.personal.name}
             onChange={(val) => updatePersonal('name', val)}
           />
           <EditableText
             tagName="p"
-            className="font-outfit text-[15px] font-medium text-[#5EEAD4] mt-1 tracking-wide"
+            className="font-outfit text-[13.5px] font-semibold text-[#0F4C5C] mt-1 tracking-wide"
             value={data.personal.title}
             onChange={(val) => updatePersonal('title', val)}
           />
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] text-teal-100/90">
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] text-slate-600">
             {data.contact.map((c, i) => (
               <div key={c.id} className="group/item flex items-center gap-1.5">
-                <ContactIcon icon={c.icon} value={c.value} index={i} size={12} className="text-[#5EEAD4] shrink-0" />
+                <ContactIcon icon={c.icon} value={c.value} index={i} size={12} className="text-[#0F4C5C] shrink-0" />
                 <EditableText
                   value={c.value.replace(/\n/g, ', ')}
                   onChange={(val) => updateArray('contact', i, 'value', val)}
                 />
-                <RemoveBtn onClick={() => removeItem('contact', i)} className="text-teal-200/70" />
+                <RemoveBtn onClick={() => removeItem('contact', i)} className="text-slate-400" />
               </div>
             ))}
             <button
               type="button"
               onClick={() => addItem('contact', { id: Date.now().toString(), icon: 'misc', value: 'New contact' })}
-              className="text-[10.5px] text-teal-200/70 hover:text-white print:hidden cursor-pointer"
+              className="text-[10.5px] text-slate-400 hover:text-slate-900 print:hidden cursor-pointer"
             >
               + Add
             </button>
@@ -72,8 +72,8 @@ export default function Template3Nordic() {
         </div>
       </header>
 
-      {/* SUMMARY CALLOUT BAND */}
-      <div className="bg-[#F0FDFA] border-b border-teal-100 px-10 py-4">
+      {/* SUMMARY BAND (CLEAN WHITE) */}
+      <div className="bg-white border-b border-slate-200 px-9 py-3.5">
         <EditableText
           className="text-[12.5px] text-slate-700 leading-[1.68]"
           value={data.personal.summary}

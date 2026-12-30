@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -38,7 +39,7 @@ export default function Template4Silicon() {
         {/* MODERN TECH HEADER */}
         <header className="flex items-center justify-between gap-6 pb-6 border-b border-slate-200">
           <div className="flex items-center gap-5">
-            <PhotoUpload className="w-20 h-20 rounded-2xl ring-2 ring-indigo-100 shadow-sm" />
+            <PassportPhoto />
             <div>
               <EditableText
                 tagName="h1"

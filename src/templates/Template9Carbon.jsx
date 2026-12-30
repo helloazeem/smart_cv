@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -31,46 +32,39 @@ export default function Template9Carbon() {
       accentColor="#0284C7"
       headerInsetClass="left-0 right-0 px-9"
     >
-      {/* ASYMMETRIC SPLIT HEADER: DARK CARBON LEFT + CRISP WHITE RIGHT */}
-      <header className="grid grid-cols-12 border-b border-zinc-200">
-        <div className="col-span-7 bg-[#18181B] text-white px-9 py-8 flex flex-col justify-center relative">
-          <div className="w-10 h-1 bg-[#0284C7] mb-3.5" />
+      {/* PRINT-CLEAN FRAMED SPLIT HEADER */}
+      <div className="h-[3px] w-full bg-[#0369A1]" />
+      <header className="grid grid-cols-12 border-b border-slate-300 bg-white">
+        <div className="col-span-7 px-9 py-6 flex flex-col justify-center border-r border-slate-200">
           <EditableText
             tagName="h1"
-            className="font-outfit text-[33px] font-extrabold tracking-tight leading-none uppercase text-white"
+            className="font-outfit text-[30px] font-extrabold tracking-tight leading-none uppercase text-slate-950"
             value={data.personal.name}
             onChange={(val) => updatePersonal('name', val)}
           />
           <EditableText
             tagName="p"
-            className="font-outfit text-[14px] font-medium text-sky-400 tracking-[0.14em] uppercase mt-2.5"
+            className="font-outfit text-[12.5px] font-semibold text-[#0369A1] tracking-[0.1em] uppercase mt-2"
             value={data.personal.title}
             onChange={(val) => updatePersonal('title', val)}
           />
-        </div>
-
-        <div className="col-span-5 bg-[#F8FAFC] px-7 py-6 flex items-center gap-4">
-          <PhotoUpload className="w-20 h-20 rounded-xl ring-2 ring-[#0284C7]/30 shrink-0" />
-          <div className="space-y-1.5 text-[11px] text-zinc-700 flex-1 min-w-0">
+          <div className="mt-3 space-y-1 text-[10.8px] text-slate-700">
             {data.contact.map((c, i) => (
               <div key={c.id} className="group/item flex items-start gap-2 leading-snug">
-                <ContactIcon icon={c.icon} value={c.value} index={i} size={11} className="text-[#0284C7] mt-0.5 shrink-0" />
+                <ContactIcon icon={c.icon} value={c.value} index={i} size={11} className="text-[#0369A1] mt-0.5 shrink-0" />
                 <EditableText
-                  value={c.value}
+                  value={c.value.replace(/\n/g, ', ')}
                   onChange={(val) => updateArray('contact', i, 'value', val)}
-                  className="flex-1 whitespace-pre-wrap break-words font-medium"
+                  className="flex-1 font-medium"
                 />
-                <RemoveBtn onClick={() => removeItem('contact', i)} className="text-zinc-400" />
+                <RemoveBtn onClick={() => removeItem('contact', i)} className="text-slate-400" />
               </div>
             ))}
-            <button
-              type="button"
-              onClick={() => addItem('contact', { id: Date.now().toString(), icon: 'misc', value: 'New contact' })}
-              className="text-[10px] text-[#0284C7] hover:underline print:hidden cursor-pointer"
-            >
-              + Add contact
-            </button>
           </div>
+        </div>
+
+        <div className="col-span-5 px-7 py-5 flex items-center justify-end">
+          <PassportPhoto />
         </div>
       </header>
 

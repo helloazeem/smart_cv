@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -38,7 +39,7 @@ export default function Template8Architect() {
         {/* GALLERY HEADER */}
         <header className="grid grid-cols-12 gap-6 items-end pb-6 border-b border-zinc-200">
           <div className="col-span-3">
-            <PhotoUpload className="w-24 h-28 rounded-sm border border-zinc-200" />
+            <PassportPhoto />
           </div>
           <div className="col-span-9 flex flex-col justify-between">
             <div>

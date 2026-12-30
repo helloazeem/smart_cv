@@ -72,17 +72,17 @@ export function computeSmartCropParams(naturalW, naturalH, box2d, presetId = 'pa
   const boxCenterY = ((ymin + ymax) / 2) / 1000; // 0..1
   const boxH = Math.max(0.15, (ymax - ymin) / 1000);
 
-  // Target: head-and-shoulders should occupy ~72% of the output frame height
+  // Target: head-and-shoulders should occupy ~60% of the output frame height so full face & shoulders are clearly visible
   const preset = PHOTO_PRESETS[presetId] || PHOTO_PRESETS.passport;
   const imgAspect = naturalW / naturalH;
   const baseScaleCoversHeight = imgAspect >= preset.aspect;
   const visibleHeightFraction = baseScaleCoversHeight ? 1 : imgAspect / preset.aspect;
 
-  const desiredZoom = Math.min(2.6, Math.max(1.0, (visibleHeightFraction * 0.72) / boxH));
+  const desiredZoom = Math.min(2.2, Math.max(1.0, (visibleHeightFraction * 0.6) / boxH));
 
-  // Offset moves the image so boxCenter aligns to (0.5, 0.46) (slight headroom)
+  // Offset moves the image so boxCenter aligns to (0.5, 0.44) (clean headroom)
   const offsetX = Math.max(-0.5, Math.min(0.5, 0.5 - boxCenterX));
-  const offsetY = Math.max(-0.5, Math.min(0.5, 0.46 - boxCenterY));
+  const offsetY = Math.max(-0.5, Math.min(0.5, 0.44 - boxCenterY));
 
   return {
     zoom: Number(desiredZoom.toFixed(2)),

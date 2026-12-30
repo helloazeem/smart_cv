@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Phone, Mail, MapPin, Globe, Link2, Hash, X, Plus } from 'lucide-react';
-import { useCV, EditableText } from '../context/CVContext';
+import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
 
 const FOOTER_SAFE_MM = 14;
 const HEADER_SAFE_MM = 18;
@@ -243,6 +243,15 @@ export const A4Page = ({
     </div>
   );
 };
+
+/**
+ * Standardized physical 35mm × 45mm passport portrait frame so full face & shoulders are always visible.
+ */
+export const PassportPhoto = ({ className = '' }) => (
+  <PhotoUpload
+    className={`w-[35mm] h-[45mm] rounded-[4px] border border-slate-300/90 bg-white shrink-0 ${className}`}
+  />
+);
 
 export const ContactIcon = ({ icon, value = '', index = 0, size = 13, className = '' }) => {
   const key = (icon || '').toLowerCase();

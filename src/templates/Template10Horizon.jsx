@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -73,7 +74,7 @@ export default function Template10Horizon() {
             </button>
           </div>
         </div>
-        <PhotoUpload className="w-20 h-20 rounded-full ring-2 ring-slate-200 shrink-0" />
+        <PassportPhoto />
       </header>
 
       {/* PROFESSIONAL SUMMARY */}

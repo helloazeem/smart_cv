@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, ChevronLeft, ChevronRight, LayoutGrid, X } from 'lucide-react';
 import { CVProvider, useCV } from './context/CVContext';
 import { TEMPLATE_META } from './templates/Templates';
 import StepperHeader from './components/StepperHeader';
@@ -9,11 +9,28 @@ import ReviewStep from './components/ReviewStep';
 function CVApp() {
   const { activeTemplateIndex, setActiveTemplateIndex, fitMode, setFitMode, pageStats } = useCV();
   const [activeStep, setActiveStep] = useState(1);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
-  const activeMeta = TEMPLATE_META[activeTemplateIndex] || TEMPLATE_META[0];
+  const safeIndex =
+    activeTemplateIndex >= 0 && activeTemplateIndex < TEMPLATE_META.length
+      ? activeTemplateIndex
+      : 0;
+  const activeMeta = TEMPLATE_META[safeIndex];
   const ActiveTemplate = activeMeta.component;
 
+  const subtleTemplates = TEMPLATE_META.filter((t) => t.group === 'subtle-ink');
+  const monoTemplates = TEMPLATE_META.filter((t) => t.group === 'pure-bw');
+
+  const handlePrev = () => {
+    setActiveTemplateIndex((safeIndex - 1 + TEMPLATE_META.length) % TEMPLATE_META.length);
+  };
+
+  const handleNext = () => {
+    setActiveTemplateIndex((safeIndex + 1) % TEMPLATE_META.length);
+  };
+
   const handlePrint = () => {
+    setGalleryOpen(false);
     window.print();
   };
 
@@ -67,7 +84,7 @@ function CVApp() {
                   {activeMeta.number} · {activeMeta.name}
                 </span>
                 <span className="text-[11px] text-slate-400 border-l border-white/10 pl-3">
-                  {activeMeta.style}
+                  {activeMeta.group === 'pure-bw' ? 'Pure B&W Print' : activeMeta.style}
                 </span>
               </div>
 
@@ -113,7 +130,7 @@ function CVApp() {
             {/* True A4 CV Presentation Wrapper */}
             <div className="w-full flex justify-center px-4 print:block print:px-0 overflow-x-auto print:overflow-visible">
               <div className="relative group shrink-0 print:block">
-                <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/25 to-purple-500/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 rounded-3xl print:hidden" />
+                <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/20 to-purple-500/20 blur-2xl opacity-40 group-hover:opacity-65 transition-opacity duration-700 rounded-3xl print:hidden" />
                 <div
                   id="cv-preview-paper"
                   className="relative ring-1 ring-white/15 shadow-[0_30px_100px_-15px_rgba(0,0,0,0.85)] print:ring-0 print:shadow-none"
@@ -123,9 +140,113 @@ function CVApp() {
               </div>
             </div>
 
+            {/* All 15 Templates Grouped Popover */}
+            {galleryOpen && (
+              <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-3xl bg-slate-900/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_25px_70px_rgba(0,0,0,0.75)] p-5 print:hidden">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-white">
+                      All 15 Print-Clean Templates (35×45mm Photo)
+                    </h3>
+                    <p className="text-[11px] text-slate-400">
+                      98% pure white paper — zero heavy toner fills, razor-sharp in B&amp;W or color print
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryOpen(false)}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+
+                <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-1">
+                  {/* Subtle Ink Group */}
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-300 mb-2">
+                      Subtle Ink — Print Clean (01–10)
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {subtleTemplates.map((tpl) => {
+                        const idx = TEMPLATE_META.findIndex((x) => x.id === tpl.id);
+                        const isActive = idx === safeIndex;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveTemplateIndex(idx);
+                              setGalleryOpen(false);
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-indigo-600/25 border-indigo-400 text-white'
+                                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[10px] font-mono font-bold opacity-70">
+                                {tpl.number}
+                              </span>
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-white/30"
+                                style={{ backgroundColor: tpl.swatchPrimary }}
+                              />
+                            </div>
+                            <div className="text-xs font-bold leading-tight truncate">{tpl.name}</div>
+                            <div className="text-[10px] text-slate-400 truncate mt-0.5">{tpl.style}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Pure B&W Group */}
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-2">
+                      Pure Black &amp; White Monochrome (11–15)
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {monoTemplates.map((tpl) => {
+                        const idx = TEMPLATE_META.findIndex((x) => x.id === tpl.id);
+                        const isActive = idx === safeIndex;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveTemplateIndex(idx);
+                              setGalleryOpen(false);
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-emerald-600/25 border-emerald-400 text-white'
+                                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[10px] font-mono font-bold opacity-70">
+                                {tpl.number}
+                              </span>
+                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-white text-black">
+                                B&amp;W
+                              </span>
+                            </div>
+                            <div className="text-xs font-bold leading-tight truncate">{tpl.name}</div>
+                            <div className="text-[10px] text-slate-400 truncate mt-0.5">{tpl.style}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Floating Glassmorphic Template Switcher Dock */}
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 print:hidden max-w-[95vw]">
-              <div className="bg-slate-900/80 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)] rounded-full px-4 sm:px-5 py-3 flex items-center gap-3 sm:gap-5">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 print:hidden max-w-[96vw]">
+              <div className="bg-slate-900/85 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)] rounded-full px-4 py-2.5 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setActiveStep(2)}
@@ -138,31 +259,59 @@ function CVApp() {
 
                 <div className="w-px h-7 bg-white/10" />
 
-                <div className="flex gap-1.5 items-center">
+                {/* Prev / All Templates / Next */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    title="Previous Template"
+                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setGalleryOpen((v) => !v)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer ${
+                      galleryOpen
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
+                        : 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+                    }`}
+                  >
+                    <LayoutGrid size={13} />
+                    <span>
+                      {activeMeta.number}/{TEMPLATE_META.length} · {activeMeta.name}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    title="Next Template"
+                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+
+                {/* Quick Numbered Pills (visible on larger screens) */}
+                <div className="hidden xl:flex gap-1 items-center border-l border-white/10 pl-3">
                   {TEMPLATE_META.map((tpl, i) => {
-                    const isActive = activeTemplateIndex === i;
+                    const isActive = safeIndex === i;
                     return (
                       <button
                         key={tpl.id}
                         type="button"
                         onClick={() => setActiveTemplateIndex(i)}
-                        title={`${tpl.number} · ${tpl.name} (${tpl.style})`}
-                        className={`group/btn relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer ${
+                        title={`${tpl.number} · ${tpl.name}`}
+                        className={`w-7 h-7 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-gradient-to-tr from-blue-600 to-indigo-500 text-white shadow-[0_0_20px_rgba(59,130,246,0.55)] scale-110'
-                            : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white hover:scale-105 border border-white/10'
+                            ? 'bg-indigo-600 text-white shadow scale-110'
+                            : 'bg-white/5 text-slate-400 hover:bg-white/15 hover:text-white'
                         }`}
                       >
-                        <span>{i + 1}</span>
-                        <span
-                          className="absolute -bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full border border-slate-900"
-                          style={{
-                            background: `linear-gradient(135deg, ${tpl.swatchPrimary} 50%, ${tpl.swatchAccent} 50%)`,
-                          }}
-                        />
-                        <span className="pointer-events-none opacity-0 group-hover/btn:opacity-100 transition-opacity absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-950/95 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg border border-white/10 shadow-xl">
-                          {tpl.name}
-                        </span>
+                        {i + 1}
                       </button>
                     );
                   })}
@@ -173,7 +322,7 @@ function CVApp() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex shrink-0 items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-full text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                  className="flex shrink-0 items-center gap-2 px-5 py-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-full text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path

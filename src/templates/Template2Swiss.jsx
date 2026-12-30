@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -52,7 +53,7 @@ export default function Template2Swiss() {
               onChange={(val) => updatePersonal('title', val)}
             />
           </div>
-          <PhotoUpload className="w-24 h-24 rounded-sm border border-zinc-900/15 grayscale-[15%] hover:grayscale-0 transition-all" />
+          <PassportPhoto />
         </div>
 
         {/* Horizontal Contact Ribbon */}

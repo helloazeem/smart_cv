@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -37,46 +38,47 @@ export default function Template5Atelier() {
 
   return (
     <A4Page
-      className="text-stone-800 font-dm"
-      pageBgStyle={{ backgroundColor: '#FCFBF8' }}
-      accentColor="#881337"
+      className="bg-white text-stone-800 font-dm"
+      accentColor="#7F1D1D"
       headerInsetClass="left-0 right-0 px-10"
     >
       <div className="px-10 py-7 flex flex-col gap-4.5">
-      {/* CENTERED EDITORIAL PRESTIGE MASTHEAD */}
-      <header className="flex flex-col items-center text-center pb-5 border-b border-stone-300">
-        <PhotoUpload className="w-20 h-20 rounded-full ring-2 ring-[#881337]/30 ring-offset-2 ring-offset-[#FCFBF8] mb-3.5" />
-        <EditableText
-          tagName="h1"
-          className="font-playfair text-[34px] font-bold tracking-[0.04em] text-stone-900 leading-tight uppercase"
-          value={data.personal.name}
-          onChange={(val) => updatePersonal('name', val)}
-        />
-        <EditableText
-          tagName="p"
-          className="font-playfair italic text-[15px] text-[#881337] mt-1"
-          value={data.personal.title}
-          onChange={(val) => updatePersonal('title', val)}
-        />
-        <div className="mt-4 flex flex-wrap justify-center items-center gap-x-5 gap-y-1.5 text-[11px] text-stone-600">
-          {data.contact.map((c, i) => (
-            <div key={c.id} className="group/item flex items-center gap-1.5">
-              <ContactIcon icon={c.icon} value={c.value} index={i} size={11} className="text-[#881337] shrink-0" />
-              <EditableText
-                value={c.value.replace(/\n/g, ', ')}
-                onChange={(val) => updateArray('contact', i, 'value', val)}
-              />
-              <RemoveBtn onClick={() => removeItem('contact', i)} className="text-stone-400" />
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => addItem('contact', { id: Date.now().toString(), icon: 'misc', value: 'New contact' })}
-            className="text-[10.5px] text-stone-400 hover:text-stone-800 print:hidden cursor-pointer"
-          >
-            + Add
-          </button>
+      {/* EDITORIAL PRESTIGE MASTHEAD WITH 35×45mm PHOTO */}
+      <header className="flex items-center justify-between gap-6 pb-5 border-b border-stone-300">
+        <div className="flex-1">
+          <EditableText
+            tagName="h1"
+            className="font-playfair text-[32px] font-bold tracking-[0.03em] text-stone-900 leading-tight uppercase"
+            value={data.personal.name}
+            onChange={(val) => updatePersonal('name', val)}
+          />
+          <EditableText
+            tagName="p"
+            className="font-playfair italic text-[14.5px] text-[#7F1D1D] mt-1"
+            value={data.personal.title}
+            onChange={(val) => updatePersonal('title', val)}
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-stone-600">
+            {data.contact.map((c, i) => (
+              <div key={c.id} className="group/item flex items-center gap-1.5">
+                <ContactIcon icon={c.icon} value={c.value} index={i} size={11} className="text-[#7F1D1D] shrink-0" />
+                <EditableText
+                  value={c.value.replace(/\n/g, ', ')}
+                  onChange={(val) => updateArray('contact', i, 'value', val)}
+                />
+                <RemoveBtn onClick={() => removeItem('contact', i)} className="text-stone-400" />
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => addItem('contact', { id: Date.now().toString(), icon: 'misc', value: 'New contact' })}
+              className="text-[10.5px] text-stone-400 hover:text-stone-800 print:hidden cursor-pointer"
+            >
+              + Add
+            </button>
+          </div>
         </div>
+        <PassportPhoto />
       </header>
 
       {/* PROFILE */}

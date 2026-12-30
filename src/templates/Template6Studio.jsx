@@ -1,6 +1,7 @@
-import { useCV, EditableText, PhotoUpload } from '../context/CVContext';
+import { useCV, EditableText } from '../context/CVContext';
 import {
   A4Page,
+  PassportPhoto,
   ContactIcon,
   AddBtn,
   RemoveBtn,
@@ -27,12 +28,8 @@ export default function Template6Studio() {
 
   return (
     <A4Page
-      className="text-slate-800 font-sans"
-      pageBgStyle={{
-        backgroundImage:
-          'linear-gradient(to right, #FFFFFF 0%, #FFFFFF 66%, #F4F2EC 66%, #F4F2EC 100%)',
-      }}
-      accentColor="#047857"
+      className="bg-white text-slate-800 font-sans"
+      accentColor="#065F46"
       headerInsetClass="left-0 right-[34%] px-8"
     >
       <div className="flex w-full">
@@ -192,10 +189,12 @@ export default function Template6Studio() {
         </section>
       </main>
 
-      {/* RIGHT WARM STONE SIDEBAR (34%) */}
-      <aside data-cv-column className="w-[34%] border-l border-stone-200/80 px-6 py-7 flex flex-col gap-5 shrink-0">
-        {/* Studio Portrait */}
-        <PhotoUpload className="w-full aspect-square max-w-[148px] mx-auto rounded-2xl shadow-md ring-4 ring-white" />
+      {/* RIGHT WHITE RAIL WITH HAIRLINE DIVIDER (34%) */}
+      <aside data-cv-column className="w-[34%] border-l border-slate-200 px-6 py-7 flex flex-col gap-5 shrink-0">
+        {/* Studio Portrait (35×45mm) */}
+        <div className="flex justify-center">
+          <PassportPhoto />
+        </div>
 
         {/* Contact */}
         <section data-cv-block className="group/sec">
